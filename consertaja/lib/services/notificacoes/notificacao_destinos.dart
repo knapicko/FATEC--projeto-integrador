@@ -25,6 +25,8 @@ import '../../solicitacao_geografica_profissional.dart';
 import '../../tela_chat_profissional.dart';
 import 'notificacao_app.dart';
 import 'notificacao_tipos.dart';
+import '../../suporte/atendimento_chat_page.dart';
+import '../../suporte/fale_conosco_page.dart';
 
 class NotificacaoDestinos {
   NotificacaoDestinos._();
@@ -83,6 +85,11 @@ class NotificacaoDestinos {
         return const MeusPedidosPage();
       case 'notificacoes':
         return const MinhasNotificacoesPage();
+      case 'suporte':
+        final idAtendimento = _int(n.dados['id_atendimento']);
+        return idAtendimento == null
+            ? const FaleConoscoPage()
+            : AtendimentoChatPage(idAtendimento: idAtendimento);
     }
     return null;
   }

@@ -26,6 +26,7 @@ import 'utils/movimento.dart';
 import 'widgets/dialogo_sheet.dart';
 import 'widgets/imagem_app.dart';
 import 'widgets/skeleton_loading.dart';
+import 'suporte/fale_conosco_page.dart';
 
 /// Versão mostrada no rodapé das configurações.
 const String kVersaoApp = '0.8.0';
@@ -322,16 +323,20 @@ class _TelaConfiguracoesClientePageState
                 ),
               ),
               const SizedBox(width: 10),
-              CorOriginal(interface: true, ativo: value, child: Switch.adaptive(
-                value: value,
-                onChanged: enabled
-                    ? (onChanged ?? (v) => _updateSetting(key, v))
-                    : null,
-                activeThumbColor: Colors.white,
-                activeTrackColor: _blue,
-                inactiveThumbColor: Colors.white,
-                inactiveTrackColor: const Color(0xFFDADDE1),
-              )),
+              CorOriginal(
+                interface: true,
+                ativo: value,
+                child: Switch.adaptive(
+                  value: value,
+                  onChanged: enabled
+                      ? (onChanged ?? (v) => _updateSetting(key, v))
+                      : null,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: _blue,
+                  inactiveThumbColor: Colors.white,
+                  inactiveTrackColor: const Color(0xFFDADDE1),
+                ),
+              ),
             ],
           ),
         ),
@@ -377,31 +382,37 @@ class _TelaConfiguracoesClientePageState
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
                         onTap: () => _updateSetting(settingKey, option),
-                        child: CorOriginal(interface: true, ativo: isSelected, child: AnimatedContainer(
-                          duration: duracao(const Duration(milliseconds: 150)),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected ? _blue : _mutedBackground,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            option,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isSelected ? Colors.white : _primaryText,
-                              fontSize: 14,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                        child: CorOriginal(
+                          interface: true,
+                          ativo: isSelected,
+                          child: AnimatedContainer(
+                            duration: duracao(
+                              const Duration(milliseconds: 150),
+                            ),
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected ? _blue : _mutedBackground,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              option,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isSelected ? Colors.white : _primaryText,
+                                fontSize: 14,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
                             ),
                           ),
-                        )),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -1286,14 +1297,17 @@ class _TelaConfiguracoesClientePageState
               ),
             ),
             const SizedBox(width: 8),
-            CorOriginal(interface: true, child: FilledButton(
-              onPressed: _clearTemporaryCache,
-              style: FilledButton.styleFrom(
-                backgroundColor: _blue,
-                foregroundColor: Colors.white,
+            CorOriginal(
+              interface: true,
+              child: FilledButton(
+                onPressed: _clearTemporaryCache,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _blue,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Limpar'),
               ),
-              child: const Text('Limpar'),
-            )),
+            ),
           ],
         ),
       ),
@@ -1320,85 +1334,6 @@ class _TelaConfiguracoesClientePageState
     }
   }
 
-  Future<void> _showSupportDialog({
-    required bool report,
-    bool complaint = false,
-  }) async {
-    final controller = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    final submitted = await mostrarDialogoComoSheet<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          complaint
-              ? 'Denunciar usuário ou prestador'
-              : report
-              ? 'Reportar um problema'
-              : 'Falar com suporte',
-        ),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                report
-                    ? 'Descreva o ocorrido. O relato ficará salvo neste dispositivo; o envio para a equipe de moderação ainda não está integrado.'
-                    : 'O atendimento por chat ainda não está integrado. Você pode registrar uma mensagem local para não perder o relato.',
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: controller,
-                minLines: 3,
-                maxLines: 5,
-                decoration: const InputDecoration(
-                  hintText: 'Escreva sua mensagem',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Digite uma mensagem.'
-                    : null,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.pop(dialogContext, controller.text.trim());
-              }
-            },
-            child: const Text('Salvar neste dispositivo'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-
-    if (submitted == null) return;
-    final reports = (_settings['local.supportReports'] as List?) ?? [];
-    await _controller.atualizar('local.supportReports', [
-      ...reports,
-      {
-        'kind': complaint
-            ? 'denuncia'
-            : report
-            ? 'problema'
-            : 'suporte',
-        'message': submitted,
-        'createdAt': DateTime.now().toIso8601String(),
-      },
-    ], salvar: false);
-    await _saveSettings();
-    _showMessage('Mensagem salva neste celular.');
-  }
-
   List<_SettingEntry> _helpEntries() => [
     _actionEntry(
       title: 'Central de ajuda',
@@ -1414,15 +1349,17 @@ class _TelaConfiguracoesClientePageState
     ),
     _actionEntry(
       title: 'Falar com suporte',
-      description: 'Registre a sua dúvida',
+      description: 'Assistente virtual, chat com atendente ou e-mail',
       icon: Icons.chat_bubble_outline,
-      onTap: () => _showSupportDialog(report: false),
+      onTap: () => _abrir(const FaleConoscoPage()),
     ),
     _actionEntry(
       title: 'Reportar um problema',
       description: 'Conte o que deu errado no aplicativo',
       icon: Icons.bug_report_outlined,
-      onTap: () => _showSupportDialog(report: true),
+      onTap: () => _abrir(
+        const FaleConoscoPage(assuntoInicial: 'Problema no app (erro)'),
+      ),
     ),
     _actionEntry(
       title: 'Termos de uso',
@@ -1441,7 +1378,7 @@ class _TelaConfiguracoesClientePageState
       description: 'Canal seguro para a moderação',
       icon: Icons.flag_outlined,
       danger: true,
-      onTap: () => _showSupportDialog(report: true, complaint: true),
+      onTap: () => _abrir(const FaleConoscoPage(assuntoInicial: 'Denúncia')),
     ),
   ];
 
@@ -1763,15 +1700,18 @@ class _TelaConfiguracoesClientePageState
             ),
           ),
           const SizedBox(width: 8),
-          CorOriginal(interface: true, child: Material(
-            color: _blue,
-            shape: const CircleBorder(),
-            child: IconButton(
-              tooltip: 'Editar perfil',
-              onPressed: () => _abrir(const EditarInformacoesPage()),
-              icon: const Icon(Icons.edit_outlined, color: Colors.white),
+          CorOriginal(
+            interface: true,
+            child: Material(
+              color: _blue,
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: 'Editar perfil',
+                onPressed: () => _abrir(const EditarInformacoesPage()),
+                icon: const Icon(Icons.edit_outlined, color: Colors.white),
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -2124,19 +2064,22 @@ class _SheetBiometriaState extends State<_SheetBiometria> {
             const SizedBox(height: 18),
             Row(
               children: [
-                CorOriginal(interface: true, child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0FB3FF),
-                    borderRadius: BorderRadius.circular(14),
+                CorOriginal(
+                  interface: true,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0FB3FF),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.fingerprint,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.fingerprint,
-                    color: Colors.white,
-                    size: 30,
-                  ),
-                )),
+                ),
                 const SizedBox(width: 14),
                 const Expanded(
                   child: Text(
@@ -2190,29 +2133,32 @@ class _SheetBiometriaState extends State<_SheetBiometria> {
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
-              child: CorOriginal(interface: true, child: FilledButton(
-                onPressed: _enviando ? null : _ativar,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0FB3FF),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+              child: CorOriginal(
+                interface: true,
+                child: FilledButton(
+                  onPressed: _enviando ? null : _ativar,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF0FB3FF),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                  child: _enviando
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Ativar biometria',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
-                child: _enviando
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text(
-                        'Ativar biometria',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              )),
+              ),
             ),
             const SizedBox(height: 6),
             SizedBox(

@@ -26,6 +26,7 @@ import 'meus_servicos_avaliados_cliente.dart';
 import 'servicos_favoritos_cliente.dart';
 import 'tutorial/botao_ajuda.dart';
 import 'widgets/imagem_app.dart';
+import 'suporte/fale_conosco_page.dart';
 
 class TelaMeuPerfilClientePage extends StatefulWidget {
   final bool isVisitante;
@@ -174,13 +175,15 @@ class _TelaMeuPerfilClientePageState extends State<TelaMeuPerfilClientePage> {
     final Widget avatar =
         _fotoPerfilUrl != null && _fotoPerfilUrl!.trim().isNotEmpty
         ? ClipOval(
-            child: ImagemApp(child: Image.network(
-              _fotoPerfilUrl!,
-              width: 72,
-              height: 72,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _buildFallbackAvatar(initials),
-            )),
+            child: ImagemApp(
+              child: Image.network(
+                _fotoPerfilUrl!,
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _buildFallbackAvatar(initials),
+              ),
+            ),
           )
         : _buildFallbackAvatar(initials);
 
@@ -224,22 +227,25 @@ class _TelaMeuPerfilClientePageState extends State<TelaMeuPerfilClientePage> {
   }
 
   Widget _buildFallbackAvatar(String initials) {
-    return CorOriginal(interface: true, child: Container(
-      width: 72,
-      height: 72,
-      decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
-      child: Center(
-        child: Text(
-          initials,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
+    return CorOriginal(
+      interface: true,
+      child: Container(
+        width: 72,
+        height: 72,
+        decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
+        child: Center(
+          child: Text(
+            initials,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   void _fecharAvisoAtual() {
@@ -436,73 +442,77 @@ class _TelaMeuPerfilClientePageState extends State<TelaMeuPerfilClientePage> {
   Widget _buildTopHeader() {
     return Stack(
       children: [
-        CorOriginal(interface: true, child: Container(
-          width: double.infinity,
-          color: _blue,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildAvatar(),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _nomeCompleto,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 19,
-                        height: 1.05,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const EditarInformacoesPage(),
-                          ),
-                        );
-                      },
-                      child: const Text(
-                        'Editar Informações >',
-                        style: TextStyle(
+        CorOriginal(
+          interface: true,
+          child: Container(
+            width: double.infinity,
+            color: _blue,
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildAvatar(),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _nomeCompleto,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
-                          height: 1.0,
-                          fontWeight: FontWeight.w400,
+                          fontSize: 19,
+                          height: 1.05,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                    if (!widget.isVisitante) ...[
                       const SizedBox(height: 4),
                       InkWell(
-                        onTap: () {},
-                        child: Text(
-                          'Seguindo',
-                          style: const TextStyle(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const EditarInformacoesPage(),
+                            ),
+                          );
+                        },
+                        child: const Text(
+                          'Editar Informações >',
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 14,
                             height: 1.0,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ),
+                      if (!widget.isVisitante) ...[
+                        const SizedBox(height: 4),
+                        InkWell(
+                          onTap: () {},
+                          child: Text(
+                            'Seguindo',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              height: 1.0,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        )),
+        ),
         Positioned(
           top: 4,
           right: 4,
@@ -709,6 +719,14 @@ class _TelaMeuPerfilClientePageState extends State<TelaMeuPerfilClientePage> {
                           _buildProfileItem(
                             label: 'Fale Conosco',
                             fallbackIcon: Icons.support_agent_rounded,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const FaleConoscoPage(),
+                                ),
+                              );
+                            },
                           ),
                           _buildProfileItem(
                             label: 'Sobre a ConsertaJá',

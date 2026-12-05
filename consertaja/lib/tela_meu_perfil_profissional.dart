@@ -30,6 +30,7 @@ import 'tela_configuracoes_cliente.dart';
 import 'meu_historico_servico_profissional.dart';
 import 'tutorial/botao_ajuda.dart';
 import 'widgets/imagem_app.dart';
+import 'suporte/fale_conosco_page.dart';
 
 class TelaMeuPerfilProfissionalPage extends StatefulWidget {
   final bool isVisitante;
@@ -193,13 +194,15 @@ class _TelaMeuPerfilProfissionalPageState
     final Widget avatar =
         _fotoPerfilUrl != null && _fotoPerfilUrl!.trim().isNotEmpty
         ? ClipOval(
-            child: ImagemApp(child: Image.network(
-              _fotoPerfilUrl!,
-              width: 72,
-              height: 72,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _buildFallbackAvatar(initials),
-            )),
+            child: ImagemApp(
+              child: Image.network(
+                _fotoPerfilUrl!,
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _buildFallbackAvatar(initials),
+              ),
+            ),
           )
         : _buildFallbackAvatar(initials);
 
@@ -224,22 +227,25 @@ class _TelaMeuPerfilProfissionalPageState
   }
 
   Widget _buildFallbackAvatar(String initials) {
-    return CorOriginal(interface: true, child: Container(
-      width: 72,
-      height: 72,
-      decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
-      child: Center(
-        child: Text(
-          initials,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
+    return CorOriginal(
+      interface: true,
+      child: Container(
+        width: 72,
+        height: 72,
+        decoration: const BoxDecoration(color: _blue, shape: BoxShape.circle),
+        child: Center(
+          child: Text(
+            initials,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   void _fecharAvisoAtual() {
@@ -432,44 +438,47 @@ class _TelaMeuPerfilProfissionalPageState
   Widget _buildTopHeader() {
     return Stack(
       children: [
-        CorOriginal(interface: true, child: Container(
-          width: double.infinity,
-          color: _blue,
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
-          child: Column(
-            children: [
-              _buildAvatar(),
-              const SizedBox(height: 12),
-              Text(
-                _nomeCompleto,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  height: 1.05,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (_email.isNotEmpty) ...[
-                const SizedBox(height: 4),
+        CorOriginal(
+          interface: true,
+          child: Container(
+            width: double.infinity,
+            color: _blue,
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
+            child: Column(
+              children: [
+                _buildAvatar(),
+                const SizedBox(height: 12),
                 Text(
-                  _email,
+                  _nomeCompleto,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
-                    height: 1.0,
-                    fontWeight: FontWeight.w400,
+                    fontSize: 19,
+                    height: 1.05,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (_email.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      height: 1.0,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        )),
+        ),
         Positioned(
           top: 4,
           right: 4,
@@ -760,6 +769,14 @@ class _TelaMeuPerfilProfissionalPageState
                           _buildProfileItem(
                             label: 'Fale Conosco',
                             fallbackIcon: Icons.support_agent_rounded,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const FaleConoscoPage(),
+                                ),
+                              );
+                            },
                           ),
 
                           const Divider(
