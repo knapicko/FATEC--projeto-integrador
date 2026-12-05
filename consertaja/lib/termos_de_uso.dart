@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
-import 'widgets/documento_markdown.dart';
-import 'tutorial/botao_ajuda.dart';
+
+import 'widgets/documento_legal_page.dart';
 
 class TermosDeUsoPage extends StatelessWidget {
-  const TermosDeUsoPage({super.key});
+  const TermosDeUsoPage({super.key, this.secaoInicial});
 
-  static const Color _textDark = Color(0xFF1A1A1A);
+  /// Trecho do título da seção que deve abrir já expandida (ex.:
+  /// [secaoResponsabilidade]).
+  final String? secaoInicial;
+
+  /// Seção sobre o papel da plataforma e a responsabilidade pelo serviço.
+  static const String secaoResponsabilidade = 'responsabilidade pelo serviço';
 
   static const String _conteudo = '''
 # TERMOS DE USO – CONSERTA JÁ
 
-**Última atualização:** 18/08/2026
+**Última atualização:** 05/12/2026
 
 ## 1. SOBRE O CONSERTA JÁ
 
@@ -20,11 +25,11 @@ A plataforma tem como objetivo facilitar a localização de profissionais, espec
 
 Entre os profissionais que podem utilizar a plataforma estão paneleiros, afiadores, eletricistas, encanadores, marceneiros, sapateiros, costureiras, técnicos e outros prestadores de serviços cadastrados.
 
-O Conserta Já atua como uma **plataforma de conexão entre clientes e profissionais**, disponibilizando ferramentas para busca, comunicação, agendamento, acompanhamento, pagamento, avaliação e histórico dos serviços.
+O Conserta Já atua exclusivamente como uma **plataforma de conexão entre clientes e profissionais** (uma "ponte"), disponibilizando ferramentas para busca, comunicação, agendamento, acompanhamento, pagamento, avaliação e histórico dos serviços. O Conserta Já **não presta** os serviços de manutenção ou reparo anunciados.
 
 ## 2. ACEITAÇÃO DOS TERMOS
 
-Ao criar uma conta, acessar ou utilizar o Conserta Já, o usuário declara que leu, compreendeu e concorda com estes Termos de Uso.
+Ao criar uma conta, acessar ou utilizar o Conserta Já, o usuário declara que leu, compreendeu e concorda com estes Termos de Uso e com a Política de Privacidade.
 
 Caso o usuário não concorde com qualquer disposição destes termos, deverá deixar de utilizar a plataforma e poderá solicitar a desativação de sua conta, observadas as condições aplicáveis aos serviços ou transações que ainda estejam em andamento.
 
@@ -47,7 +52,7 @@ O Cliente poderá:
 * negociar detalhes do atendimento;
 * utilizar o chat;
 * realizar pagamentos;
-* solicitar reembolso quando aplicável;
+* solicitar reembolso nos casos previstos nestes termos;
 * consultar seu histórico;
 * avaliar os serviços realizados.
 
@@ -88,7 +93,15 @@ Compete ao Administrador, entre outras funções:
 * analisar solicitações de reembolso;
 * atuar na manutenção e segurança operacional da plataforma.
 
-## 4. CADASTRO E CONTA DO USUÁRIO
+## 4. IDADE MÍNIMA E CAPACIDADE
+
+Para criar uma conta, o usuário deve ter pelo menos **18 anos** e capacidade civil para contratar serviços, ou estar devidamente representado ou assistido por seus responsáveis legais.
+
+Contas de pessoa jurídica (CNPJ) devem ser criadas e utilizadas por quem tenha poderes para representar a empresa.
+
+Contas criadas em desacordo com esta regra poderão ser suspensas ou inativadas.
+
+## 5. CADASTRO E CONTA DO USUÁRIO
 
 Para utilizar determinadas funcionalidades, o usuário deverá realizar seu cadastro e fornecer informações verdadeiras, completas e atualizadas.
 
@@ -108,9 +121,9 @@ O usuário deverá escolher corretamente o tipo de conta correspondente à sua u
 
 O sistema poderá realizar validações de formato, autenticidade e unicidade dos dados informados. O cadastro de um CPF ou CNPJ inválido ou já utilizado poderá ser recusado.
 
-As credenciais de acesso deverão ser mantidas em segurança pelo próprio usuário, que será responsável por não compartilhá-las com terceiros.
+A conta é pessoal e intransferível. As credenciais de acesso deverão ser mantidas em segurança pelo próprio usuário, que será responsável por não compartilhá-las com terceiros e por toda atividade realizada com elas.
 
-## 5. VERIFICAÇÃO DO PROFISSIONAL
+## 6. VERIFICAÇÃO DO PROFISSIONAL
 
 Para aumentar a segurança dos usuários, profissionais poderão ser submetidos a procedimentos de verificação antes de serem autorizados a receber solicitações de serviços.
 
@@ -124,7 +137,7 @@ A verificação poderá envolver:
 * documentos de habilitação;
 * consulta a informações cadastrais.
 
-A documentação do sistema prevê o uso de serviços externos para reconhecimento facial, verificação de documentos e consultas cadastrais.
+Essa verificação pode utilizar serviços externos de reconhecimento facial, verificação de documentos e consultas cadastrais.
 
 O profissional declara estar ciente de que poderá ser necessário fornecer documentos e realizar procedimentos de identificação para concluir sua aprovação.
 
@@ -132,7 +145,9 @@ O perfil profissional somente poderá ficar disponível para solicitação de se
 
 A plataforma poderá rejeitar ou colocar o cadastro em situação de correção quando forem identificadas inconsistências, documentos inválidos ou informações insuficientes.
 
-## 6. RESPONSABILIDADE PELAS INFORMAÇÕES
+A verificação confirma a **identidade** e a regularidade cadastral do profissional. Ela **não atesta** sua competência técnica, a qualidade do seu trabalho nem o resultado de qualquer serviço.
+
+## 7. RESPONSABILIDADE PELAS INFORMAÇÕES
 
 O usuário é responsável pela veracidade e atualização das informações fornecidas à plataforma.
 
@@ -147,7 +162,7 @@ O usuário é responsável pela veracidade e atualização das informações for
 
 A identificação de fraude ou tentativa de fraude poderá resultar em bloqueio ou inativação da conta.
 
-## 7. BUSCA E RECOMENDAÇÃO DE PROFISSIONAIS
+## 8. BUSCA E RECOMENDAÇÃO DE PROFISSIONAIS
 
 O Conserta Já disponibiliza ferramentas para que o Cliente encontre profissionais de acordo com critérios disponíveis no aplicativo.
 
@@ -165,11 +180,11 @@ A busca poderá considerar fatores como:
 
 A plataforma poderá utilizar recursos de geolocalização para calcular a distância entre Cliente e Profissional.
 
-A recomendação de profissionais tem caráter auxiliar e não constitui garantia de qualidade, preço, disponibilidade ou resultado do serviço.
+A ordem de exibição e as recomendações de profissionais têm caráter auxiliar e não constituem garantia de qualidade, preço, disponibilidade ou resultado do serviço.
 
 O Cliente permanece responsável pela escolha do profissional que deseja contratar.
 
-## 8. LOCALIZAÇÃO E GEOLOCALIZAÇÃO
+## 9. LOCALIZAÇÃO E GEOLOCALIZAÇÃO
 
 O Conserta Já poderá solicitar autorização para utilização da localização do dispositivo do Cliente para facilitar a busca por profissionais próximos.
 
@@ -179,7 +194,7 @@ A localização poderá ser utilizada para calcular e apresentar a distância ap
 
 A indisponibilidade do serviço de localização poderá limitar determinadas funcionalidades de busca.
 
-## 9. SOLICITAÇÃO DE SERVIÇOS
+## 10. SOLICITAÇÃO DE SERVIÇOS
 
 O Cliente poderá solicitar um serviço informando os detalhes necessários para que o Profissional compreenda inicialmente o problema.
 
@@ -199,7 +214,7 @@ O envio de uma solicitação não significa, por si só, que o serviço já foi 
 
 Solicitações que não forem respondidas dentro do período definido pela plataforma poderão expirar automaticamente.
 
-## 10. NEGOCIAÇÃO ENTRE CLIENTE E PROFISSIONAL
+## 11. NEGOCIAÇÃO ENTRE CLIENTE E PROFISSIONAL
 
 Após uma solicitação válida, Cliente e Profissional poderão utilizar o sistema de comunicação disponibilizado pelo Conserta Já para alinhar detalhes do serviço.
 
@@ -218,7 +233,7 @@ Os usuários deverão utilizar o chat exclusivamente para finalidades relacionad
 
 É proibido utilizar o chat para ameaças, assédio, fraude, conteúdo ilegal ou qualquer atividade que viole estes Termos de Uso.
 
-## 11. ACEITAÇÃO E EXECUÇÃO DO SERVIÇO
+## 12. ACEITAÇÃO E EXECUÇÃO DO SERVIÇO
 
 O Profissional poderá aceitar ou recusar uma solicitação recebida.
 
@@ -230,31 +245,72 @@ Após concluir o trabalho, o Profissional poderá registrar a conclusão, adicio
 
 O Cliente deverá confirmar a conclusão do serviço quando estiver de acordo com sua finalização.
 
-## 12. RESPONSABILIDADE PELO SERVIÇO PRESTADO
+## 13. PAPEL DO CONSERTA JÁ E RESPONSABILIDADE PELO SERVIÇO
 
-O Profissional é responsável pela execução do serviço que oferecer e aceitar.
+O Conserta Já é **apenas uma ponte** entre Clientes e Profissionais. A plataforma oferece a tecnologia para que eles se encontrem, conversem, combinem e paguem o serviço, mas **não executa, não supervisiona e não garante** os serviços de manutenção ou reparo realizados pelos Profissionais.
 
-O Conserta Já disponibiliza a infraestrutura tecnológica para aproximar Clientes e Profissionais, mas não executa diretamente os serviços de manutenção ou reparo realizados pelos Profissionais.
+O contrato de prestação de serviço é firmado **diretamente entre o Cliente e o Profissional**. O Conserta Já não é parte desse contrato.
 
-Dessa forma, questões relacionadas à execução técnica, qualidade, materiais utilizados, prazos específicos, garantia do serviço ou demais características do trabalho deverão ser tratadas entre Cliente e Profissional, sem prejuízo das ferramentas de suporte e mediação disponibilizadas pela plataforma.
+Os Profissionais são independentes: não são empregados, sócios, representantes ou agentes do Conserta Já, e definem por conta própria seus preços, métodos de trabalho, materiais e prazos.
 
-A aprovação de um profissional no sistema não constitui garantia absoluta sobre o resultado de qualquer serviço.
+Por isso, **a qualidade, a execução técnica, os materiais utilizados, os prazos combinados, a segurança do trabalho e a garantia do serviço são de responsabilidade exclusiva do Profissional**.
 
-## 13. PAGAMENTOS
+O Conserta Já não se responsabiliza por:
+
+* qualidade ou resultado do serviço prestado;
+* danos causados pelo Profissional durante ou após o serviço;
+* atrasos, falhas de execução ou insatisfação com o resultado;
+* informações, promessas ou orçamentos feitos pelo Profissional;
+* acordos feitos fora da plataforma.
+
+A aprovação de um profissional no sistema, sua nota e sua posição nos resultados de busca não constituem garantia sobre o resultado de qualquer serviço.
+
+Questões sobre a execução do serviço devem ser tratadas primeiro entre Cliente e Profissional, pelo chat. O Conserta Já poderá, a seu critério, oferecer apoio e mediação pelos canais de ajuda, sem com isso assumir a responsabilidade pelo serviço.
+
+## 14. CUIDADOS ANTES DE CONTRATAR
+
+Como a escolha do Profissional é do Cliente, recomendamos que, antes de contratar, o Cliente:
+
+* leia o perfil, o portfólio e a descrição dos serviços do Profissional;
+* confira as **avaliações** e os comentários de outros clientes;
+* verifique o **histórico** de serviços realizados e o tempo de atuação;
+* compare profissionais, preços e prazos;
+* converse pelo chat, tire dúvidas e combine por escrito o que será feito, o valor e o prazo;
+* registre fotos do item ou do local antes do serviço.
+
+A decisão de contratar, com base nessas informações, é do Cliente.
+
+## 15. BENS ENTREGUES AO PROFISSIONAL
+
+Em serviços em que o Cliente entrega um objeto ao Profissional (por exemplo, para conserto, afiação ou ajuste), o Profissional é responsável pela **guarda e conservação** do bem enquanto ele estiver sob seus cuidados, até a devolução ao Cliente.
+
+Recomenda-se que Cliente e Profissional registrem pelo aplicativo, com fotos e descrição, o estado do objeto na entrega e na devolução.
+
+O Conserta Já não é depositário dos bens e não responde por perda, extravio ou dano ocorrido enquanto o objeto estiver com o Profissional.
+
+## 16. PAGAMENTOS
 
 Quando disponibilizado pela plataforma, o pagamento poderá ser realizado por meios eletrônicos, incluindo Pix, cartão de crédito, cartão de débito ou outras modalidades oferecidas.
 
-O processamento poderá ser realizado por uma API ou serviço externo de pagamento.
+O processamento é realizado por um serviço externo de pagamento.
 
 O valor cobrado deverá corresponder ao serviço acordado entre Cliente e Profissional, observadas eventuais taxas e comissões aplicáveis.
 
-A documentação do sistema estabelece que o pagamento somente deverá ser liberado ao Profissional após a confirmação da conclusão do serviço pelo Cliente.
+O pagamento é autorizado no momento do agendamento e fica **retido** pela plataforma. Ele somente é liberado ao Profissional após a confirmação da conclusão do serviço.
 
-O pagamento deverá ser realizado no prazo estabelecido pela plataforma, sendo previsto no sistema o prazo de até **72 horas após a conclusão do serviço**.
+O repasse ao Profissional é previsto em até **72 horas após a conclusão do serviço**.
 
 A plataforma poderá aplicar uma comissão sobre o valor do serviço, conforme as condições apresentadas no momento da contratação.
 
-## 14. COMPROVANTES
+## 17. PAGAMENTOS FORA DA PLATAFORMA
+
+Pagamentos, acordos ou contratações feitos **fora do Conserta Já** (dinheiro em mãos, transferência direta, outros aplicativos etc.) não passam pela plataforma.
+
+Nesses casos o usuário não conta com a retenção do pagamento, o reembolso, o comprovante, o histórico nem o suporte do Conserta Já, e assume integralmente os riscos da negociação.
+
+É proibido usar a plataforma apenas para encontrar o Cliente ou o Profissional e desviar a contratação para fora dela com o objetivo de evitar as regras e taxas aplicáveis.
+
+## 18. COMPROVANTES
 
 Após a confirmação de um pagamento, a plataforma poderá gerar um comprovante digital contendo informações como:
 
@@ -266,7 +322,7 @@ Após a confirmação de um pagamento, a plataforma poderá gerar um comprovante
 
 O comprovante poderá ser disponibilizado no histórico do Cliente e do Profissional e, quando aplicável, enviado ao e-mail cadastrado.
 
-## 15. CANCELAMENTO E RECUSA
+## 19. CANCELAMENTO E RECUSA
 
 O Profissional poderá recusar uma solicitação antes de sua confirmação.
 
@@ -274,27 +330,29 @@ Quando uma solicitação for recusada, o sistema poderá informar o Cliente e, q
 
 Solicitações não respondidas dentro do prazo definido pelo sistema poderão ser automaticamente expiradas.
 
+Quando o Profissional define um prazo de entrega e o serviço não fica pronto até essa data, o serviço poderá ser cancelado automaticamente, com a devolução do objeto ao Cliente e o estorno do valor pago.
+
 Outras condições de cancelamento poderão ser apresentadas ao usuário durante o processo de solicitação ou negociação do serviço.
 
-## 16. REEMBOLSO
+## 20. REEMBOLSO
 
-O Cliente poderá solicitar reembolso quando identificar problema ou insatisfação relacionada ao serviço, observadas as regras da plataforma.
+Como o pagamento fica retido até a conclusão, o reembolso existe para proteger o Cliente **quando o serviço não é concluído**. O estorno do valor pago acontece somente nos seguintes casos:
 
-A solicitação deverá informar o motivo e será encaminhada para análise.
+* o serviço não foi concluído até o prazo de entrega definido pelo Profissional;
+* o Profissional cancelou ou recusou o serviço depois de o pagamento ter sido autorizado;
+* o serviço foi cancelado antes de ser iniciado, conforme as regras de cancelamento apresentadas no aplicativo.
 
-O Administrador poderá analisar a solicitação considerando o estágio em que o serviço se encontrava.
+**Não há reembolso** pela plataforma quando o serviço foi concluído, inclusive nos casos de:
 
-De acordo com as regras do sistema:
+* insatisfação com a qualidade, a aparência ou o resultado do serviço;
+* diferença entre o resultado e a expectativa do Cliente;
+* serviço concluído e confirmado pelo Cliente.
 
-* serviço não iniciado: poderá haver reembolso integral;
-* serviço em andamento: poderá haver reembolso parcial;
-* serviço finalizado: poderá não haver reembolso.
+Nessas situações, o Cliente deve tratar diretamente com o Profissional, que é o responsável pelo serviço e por sua garantia, nos termos da legislação aplicável. O Cliente também pode registrar sua experiência na avaliação e, se for o caso, denunciar o Profissional pelos canais do aplicativo.
 
-A solicitação de reembolso deverá ser realizada em até **7 dias após a conclusão do serviço**, conforme regra definida para a plataforma.
+Pedidos de reembolso são analisados pela administração, que comunicará a decisão ao Cliente. O estorno é feito pelo mesmo meio de pagamento utilizado, no prazo do serviço de pagamento.
 
-A aprovação ou rejeição do pedido será comunicada ao Cliente.
-
-## 17. AVALIAÇÕES
+## 21. AVALIAÇÕES
 
 Após a conclusão do serviço e realização do pagamento, o Cliente poderá avaliar o Profissional.
 
@@ -307,7 +365,7 @@ Cada serviço poderá receber apenas uma avaliação do Cliente correspondente.
 
 A avaliação deverá ser realizada dentro do prazo estabelecido pela plataforma, atualmente previsto em até **5 dias após a conclusão do serviço**.
 
-As avaliações poderão contribuir para os indicadores de reputação exibidos nos perfis profissionais.
+As avaliações poderão contribuir para os indicadores de reputação exibidos nos perfis profissionais. Avaliações honestas ajudam outros clientes a escolher melhor.
 
 É proibido utilizar avaliações para:
 
@@ -317,7 +375,9 @@ As avaliações poderão contribuir para os indicadores de reputação exibidos 
 * publicar conteúdo ilegal;
 * manipular artificialmente a reputação de um usuário.
 
-## 18. HISTÓRICO DE SERVIÇOS
+As avaliações expressam a opinião de quem as escreveu e não do Conserta Já.
+
+## 22. HISTÓRICO DE SERVIÇOS
 
 A plataforma poderá manter registros relacionados aos serviços realizados, incluindo informações sobre:
 
@@ -334,7 +394,7 @@ A plataforma poderá manter registros relacionados aos serviços realizados, inc
 
 Os registros operacionais não serão necessariamente excluídos permanentemente, podendo permanecer disponíveis para preservação do histórico da plataforma, conforme as regras do sistema.
 
-## 19. CONDUTA DOS USUÁRIOS
+## 23. CONDUTA DOS USUÁRIOS
 
 Os usuários comprometem-se a utilizar o Conserta Já de maneira ética, legal e respeitosa.
 
@@ -355,12 +415,13 @@ Os usuários comprometem-se a utilizar o Conserta Já de maneira ética, legal e
 
 O descumprimento dessas regras poderá resultar em advertência, suspensão, bloqueio ou inativação da conta.
 
-## 20. RESPONSABILIDADES DO CLIENTE
+## 24. RESPONSABILIDADES DO CLIENTE
 
 O Cliente deverá:
 
 * fornecer informações corretas;
 * informar corretamente o problema a ser solucionado;
+* pesquisar e escolher o Profissional com base nas informações disponíveis (perfil, avaliações, histórico);
 * disponibilizar condições adequadas para a realização do serviço;
 * respeitar o Profissional;
 * realizar os pagamentos devidos;
@@ -369,23 +430,34 @@ O Cliente deverá:
 
 O Cliente não deverá exigir do Profissional atividades diferentes das acordadas sem nova negociação.
 
-## 21. RESPONSABILIDADES DO PROFISSIONAL
+## 25. RESPONSABILIDADES DO PROFISSIONAL
 
 O Profissional deverá:
 
 * manter seus dados atualizados;
 * fornecer informações verdadeiras sobre sua experiência e serviços;
 * manter sua documentação válida quando exigida;
-* cumprir os horários e serviços aceitos;
+* cumprir os horários, prazos e serviços aceitos;
 * informar alterações relevantes ao Cliente;
-* executar os serviços de maneira responsável;
+* executar os serviços de maneira responsável e segura;
+* responder pela qualidade e pela garantia dos serviços que realizar;
+* cuidar dos objetos que receber do Cliente até a devolução;
 * atualizar corretamente o status dos serviços;
 * registrar a conclusão do serviço quando finalizado;
+* cumprir as obrigações legais, fiscais e de licenciamento da sua atividade;
 * manter comportamento profissional durante a comunicação com Clientes.
 
 O Profissional não poderá utilizar a plataforma para apresentar qualificações, documentos ou experiências falsas.
 
-## 22. BLOQUEIO E INATIVAÇÃO DE CONTAS
+## 26. DENÚNCIAS, SUPORTE E MEDIAÇÃO
+
+O usuário pode denunciar outro usuário pelo aplicativo (por exemplo, nas informações do contato no chat) em caso de conduta inadequada, fraude ou violação destes termos.
+
+As denúncias são analisadas pela administração, que poderá adotar as medidas previstas nestes termos, como advertência, suspensão ou inativação da conta.
+
+O suporte do Conserta Já pode auxiliar na comunicação entre as partes, mas a análise de uma denúncia ou o apoio em um conflito não transfere ao Conserta Já a responsabilidade pelo serviço prestado.
+
+## 27. BLOQUEIO E INATIVAÇÃO DE CONTAS
 
 O Conserta Já poderá bloquear ou inativar contas que violem estes Termos de Uso ou apresentem riscos à segurança da plataforma e de seus usuários.
 
@@ -395,15 +467,15 @@ Contas que possuam transações financeiras pendentes poderão estar sujeitas a 
 
 Quando aplicável, o usuário poderá ser notificado sobre a medida adotada e seus motivos.
 
-## 23. EMPRESAS PARCEIRAS
+## 28. EMPRESAS PARCEIRAS
 
 O Conserta Já poderá permitir o cadastro de empresas parceiras para prestação de serviços especializados ou corporativos.
 
-As empresas parceiras estarão sujeitas aos procedimentos de cadastro, validação e gerenciamento definidos pela plataforma.
+As empresas parceiras estarão sujeitas aos procedimentos de cadastro, validação e gerenciamento definidos pela plataforma, e respondem pelos serviços prestados por seus membros da mesma forma que os demais Profissionais.
 
 O Administrador poderá cadastrar, editar, consultar e desativar empresas parceiras conforme as necessidades operacionais do sistema.
 
-## 24. SERVIÇOS DE TERCEIROS
+## 29. SERVIÇOS DE TERCEIROS
 
 Algumas funcionalidades do Conserta Já poderão depender de serviços externos, incluindo:
 
@@ -418,7 +490,13 @@ A disponibilidade dessas funcionalidades poderá depender da operação dos resp
 
 Falhas, indisponibilidades ou alterações realizadas por esses serviços poderão afetar temporariamente determinadas funcionalidades do Conserta Já.
 
-## 25. SEGURANÇA
+## 30. COMUNICAÇÕES E NOTIFICAÇÕES
+
+O Conserta Já poderá enviar ao usuário notificações no aplicativo, notificações push e e-mails sobre solicitações, mensagens, pagamentos, pendências da conta e alterações destes termos.
+
+O usuário pode gerenciar as notificações nas configurações do aplicativo e do celular. Desativá-las pode fazer com que avisos importantes sobre seus serviços não sejam recebidos a tempo.
+
+## 31. SEGURANÇA
 
 O Conserta Já deverá adotar medidas técnicas compatíveis com o funcionamento da plataforma para proteger contas e informações contra acessos não autorizados.
 
@@ -428,37 +506,37 @@ O usuário também é responsável pela segurança de seus dispositivos e creden
 
 Caso identifique utilização não autorizada de sua conta, o usuário deverá comunicar o problema à plataforma assim que possível.
 
-## 26. PRIVACIDADE E DADOS PESSOAIS
+## 32. PRIVACIDADE E DADOS PESSOAIS
 
 A utilização da plataforma poderá envolver o tratamento de dados necessários ao cadastro, autenticação, localização, comunicação, verificação de identidade, execução dos serviços, processamento de pagamentos, avaliações e manutenção dos registros do sistema.
 
 Dados como CPF/CNPJ, endereço, telefone, e-mail, documentos de identificação, informações profissionais, localização e imagens poderão ser utilizados de acordo com as funcionalidades disponibilizadas e as finalidades informadas ao usuário.
 
-As informações relacionadas ao tratamento de dados pessoais deverão ser detalhadas em uma **Política de Privacidade própria do Conserta Já**, que deverá ser apresentada aos usuários juntamente com estes Termos de Uso.
+As informações sobre o tratamento de dados pessoais estão detalhadas na **Política de Privacidade do Conserta Já**, que faz parte destes Termos de Uso.
 
-## 27. PROPRIEDADE INTELECTUAL
+## 33. PROPRIEDADE INTELECTUAL
 
 A identidade visual, nome, logotipo, elementos gráficos, código, estrutura, funcionalidades e demais componentes desenvolvidos especificamente para o Conserta Já pertencem aos respectivos titulares dos direitos ou são utilizados conforme as autorizações aplicáveis.
 
 É proibida a reprodução, alteração, distribuição ou utilização indevida desses elementos sem autorização.
 
-Os conteúdos enviados pelos usuários, como fotos, avaliações e informações profissionais, permanecem de responsabilidade de quem os publicou.
+Os conteúdos enviados pelos usuários, como fotos, avaliações e informações profissionais, permanecem de responsabilidade de quem os publicou. Ao enviá-los, o usuário autoriza sua exibição na plataforma para as finalidades do serviço.
 
-## 28. LIMITAÇÕES DA PLATAFORMA
+## 34. LIMITAÇÕES DA PLATAFORMA
 
 O Conserta Já busca facilitar a conexão entre Clientes e Profissionais, mas não garante:
 
 * disponibilidade permanente de profissionais;
 * disponibilidade de determinada categoria em determinada região;
 * preço específico para um serviço;
-* resultado específico de um reparo;
+* qualidade ou resultado específico de um reparo;
 * ausência de problemas durante a execução de um serviço;
 * disponibilidade ininterrupta de serviços externos;
 * funcionamento ininterrupto da plataforma.
 
 As recomendações apresentadas pelo sistema possuem caráter auxiliar e não substituem a análise e decisão do Cliente.
 
-## 29. ALTERAÇÕES DOS TERMOS
+## 35. ALTERAÇÕES DOS TERMOS
 
 O Conserta Já poderá atualizar estes Termos de Uso para refletir mudanças nas funcionalidades, regras ou funcionamento da plataforma.
 
@@ -466,7 +544,7 @@ Quando houver alterações relevantes, os usuários poderão ser informados por 
 
 A continuidade da utilização da plataforma após a atualização poderá representar a aceitação dos novos termos, observadas as regras aplicáveis.
 
-## 30. ENCERRAMENTO DA CONTA
+## 36. ENCERRAMENTO DA CONTA
 
 O usuário poderá solicitar o encerramento de sua conta, respeitadas as obrigações e transações que ainda estejam pendentes.
 
@@ -474,17 +552,21 @@ A existência de serviços em andamento, pagamentos ou outras obrigações poder
 
 Os registros históricos poderão ser mantidos conforme as necessidades operacionais, legais e de segurança da plataforma.
 
-## 31. DISPOSIÇÕES FINAIS
+## 37. LEI APLICÁVEL E FORO
+
+Estes Termos de Uso são regidos pelas leis da República Federativa do Brasil, incluindo, quando aplicáveis, o Código de Defesa do Consumidor, o Marco Civil da Internet e a Lei Geral de Proteção de Dados.
+
+Fica eleito o foro do domicílio do usuário para resolver eventuais questões decorrentes destes termos, quando se tratar de relação de consumo.
+
+## 38. DISPOSIÇÕES FINAIS
 
 Estes Termos de Uso estabelecem as principais regras para utilização do Conserta Já.
 
-O usuário declara estar ciente de que a plataforma funciona como ambiente de integração entre Clientes e Profissionais e que determinadas atividades são executadas diretamente pelos prestadores de serviços.
+O usuário declara estar ciente de que a plataforma funciona como ambiente de integração entre Clientes e Profissionais e que os serviços são executados diretamente pelos prestadores, que respondem por eles.
 
 Ao utilizar o Conserta Já, o usuário compromete-se a agir de maneira responsável, fornecer informações verdadeiras e respeitar os demais participantes da plataforma.
 
 Caso alguma disposição destes Termos seja considerada inválida ou inaplicável, as demais disposições permanecerão válidas naquilo que não for afetado.
-
----
 ''';
 
   /// Conteúdo do documento (reutilizado nos pop-ups do cadastro).
@@ -492,58 +574,23 @@ Caso alguma disposição destes Termos seja considerada inválida ou inaplicáve
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios, size: 20, color: _textDark),
-        ),
-        title: const Text(
-          'Termos de Uso',
-          style: TextStyle(
-            color: _textDark,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: Colors.grey.shade200, height: 1),
-        ),
-        actions: [
-          BotaoAjuda(
-            cor: _textDark,
-            passos: () => explicacaoDaTela(
-              context,
-              tela: 'Estes são os termos de uso do ConsertaJá.',
-              conteudo: [
-                'Aqui ficam as regras de uso do app para clientes e profissionais.',
-              ],
-            ),
-          ),
-        ],
-      ),
-      body: Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(child: DocumentoMarkdown(data: _conteudo)),
-      ),
+    return DocumentoLegalPage(
+      titulo: 'Termos de Uso',
+      conteudo: _conteudo,
+      icone: Icons.gavel_rounded,
+      secaoInicial: secaoInicial,
+      resumoTitulo: 'O essencial em 30 segundos',
+      resumo: const [
+        'O ConsertaJá é uma **ponte** entre você e o profissional: nós não executamos os serviços.',
+        'A **qualidade** e a garantia do serviço são do profissional. A **escolha** dele é sua: confira avaliações, histórico e converse pelo chat antes.',
+        'O pagamento fica **retido** e só é liberado ao profissional depois que o serviço é concluído.',
+        '**Reembolso** só quando o serviço não é concluído, e não por insatisfação com o resultado.',
+      ],
+      ajudaTela: 'Estes são os termos de uso do ConsertaJá.',
+      ajudaConteudo: const [
+        'Use a busca no topo para achar um assunto, como "reembolso".',
+        'Toque numa seção para abrir ou fechar.',
+      ],
     );
   }
 }

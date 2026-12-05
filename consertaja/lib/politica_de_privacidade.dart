@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'widgets/documento_markdown.dart';
-import 'tutorial/botao_ajuda.dart';
+
+import 'widgets/documento_legal_page.dart';
 
 class PoliticaDePrivacidadePage extends StatelessWidget {
   const PoliticaDePrivacidadePage({super.key});
-
-  static const Color _textDark = Color(0xFF1A1A1A);
 
   static const String _conteudo = '''
 # POLÍTICA DE PRIVACIDADE – CONSERTA JÁ
@@ -328,58 +326,21 @@ A continuidade do uso da plataforma após a publicação das alterações poder�
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios, size: 20, color: _textDark),
-        ),
-        title: const Text(
-          'Política de Privacidade',
-          style: TextStyle(
-            color: _textDark,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: Colors.grey.shade200, height: 1),
-        ),
-        actions: [
-          BotaoAjuda(
-            cor: _textDark,
-            passos: () => explicacaoDaTela(
-              context,
-              tela: 'Esta é a política de privacidade do ConsertaJá.',
-              conteudo: [
-                'Aqui explicamos quais dados usamos e como cuidamos deles.',
-              ],
-            ),
-          ),
-        ],
-      ),
-      body: Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(child: DocumentoMarkdown(data: _conteudo)),
-      ),
+    return const DocumentoLegalPage(
+      titulo: 'Política de Privacidade',
+      conteudo: _conteudo,
+      icone: Icons.shield_outlined,
+      resumoTitulo: 'O essencial em 30 segundos',
+      resumo: [
+        'Usamos seus dados para **cadastro, busca, serviços, pagamentos** e segurança da plataforma.',
+        'O profissional ou cliente do seu serviço vê só o **necessário** para o atendimento (seção 6).',
+        'Você pode pedir **acesso, correção ou exclusão** dos seus dados (seção 9).',
+      ],
+      ajudaTela: 'Esta é a política de privacidade do ConsertaJá.',
+      ajudaConteudo: [
+        'Aqui explicamos quais dados usamos e como cuidamos deles.',
+        'Use a busca no topo para achar um assunto, como "localização".',
+      ],
     );
   }
 }

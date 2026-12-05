@@ -21,6 +21,7 @@ import 'tutorial/botao_ajuda.dart';
 import 'widgets/imagem_app.dart';
 import 'services/app_settings_controller.dart';
 import 'widgets/dialogo_sheet.dart';
+import 'widgets/aviso_responsabilidade_sheet.dart';
 
 class EnderecoItemLista {
   final int idEndereco;
@@ -1078,8 +1079,11 @@ class _ListaServicosState extends State<ListaServicos> {
       // então o aviso é aberto pelo contexto do Navigator (que continua vivo).
       final navigator = Navigator.of(context);
       navigator.popUntil((route) => route.isFirst);
-      // A home é a primeira rota; o sheet é exibido sobre ela.
-      Future.delayed(const Duration(milliseconds: 350), () {
+      // A home é a primeira rota; o sheet é exibido sobre ela. Na primeira
+      // solicitação, antes dele vem o aviso de responsabilidades.
+      Future.delayed(const Duration(milliseconds: 350), () async {
+        if (!navigator.mounted) return;
+        await mostrarAvisoResponsabilidadeSeNecessario(navigator.context);
         if (!navigator.mounted) return;
         _exibirSheetSolicitacaoEnviada(navigator.context, enviados);
       });

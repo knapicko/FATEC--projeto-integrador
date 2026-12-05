@@ -26,6 +26,7 @@ import 'widgets/carregamento_segmentado.dart';
 import 'widgets/sonar_pulso.dart';
 import 'services/requisitos_conta.dart';
 import 'widgets/dialogo_sheet.dart';
+import 'widgets/aviso_responsabilidade_sheet.dart';
 import 'utils/bottom_navigation_bar_cliente.dart';
 import 'tela_mensagens.dart';
 import 'meus_pedidos.dart';
@@ -1932,6 +1933,8 @@ class _SolicitacaoGeograficaClientePageState
     setState(() => _etapa = _Etapa.aguardando);
     _enquadrarMapa();
     _agendarConsulta();
+    // Primeira solicitação: aviso de que o serviço é do profissional.
+    unawaited(mostrarAvisoResponsabilidadeSeNecessario(context));
   }
 
   Future<void> _cancelarSolicitacao({bool manterDados = false}) async {
