@@ -194,12 +194,19 @@ class SuporteService {
     } on FunctionException catch (e) {
       final detalhes = e.details;
       final erro = detalhes is Map ? detalhes['erro']?.toString() : null;
+      final tecnico = detalhes is Map
+          ? [detalhes['codigo'], detalhes['detalhe']]
+                .where((v) => v != null && '$v'.isNotEmpty)
+                .join(' · ')
+          : '$detalhes';
       throw AssistenteIndisponivel(
         erro ?? 'O assistente está indisponível agora.',
+        detalhe: 'HTTP ${e.status}${tecnico.isEmpty ? '' : ' · $tecnico'}',
       );
-    } catch (_) {
+    } catch (e) {
       throw AssistenteIndisponivel(
         'Não consegui falar com o assistente. Verifique sua internet.',
+        detalhe: e.toString(),
       );
     }
   }
@@ -280,8 +287,12 @@ class SuporteService {
 }
 
 class AssistenteIndisponivel implements Exception {
-  AssistenteIndisponivel(this.mensagem);
+  AssistenteIndisponivel(this.mensagem, {this.detalhe});
   final String mensagem;
+
+  /// Motivo técnico (status HTTP, resposta da IA). Usado no aviso de
+  /// diagnóstico da tela do assistente.
+  final String? detalhe;
   @override
   String toString() => mensagem;
 }

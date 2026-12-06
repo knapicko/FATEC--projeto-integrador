@@ -9,8 +9,9 @@
 //   GEMINI_API_KEY   chave criada em https://aistudio.google.com/apikey
 //   GEMINI_MODEL     opcional (padrão: gemini-2.5-flash-lite)
 //
-// Deploy:  supabase functions deploy assistente-suporte
-// (com verificação de JWT: só usuários logados no app conseguem chamar)
+// Deploy:  supabase functions deploy assistente-suporte --no-verify-jwt
+// (o login é conferido aqui dentro, como nas outras funções do projeto: a
+// verificação do gateway não aceita as novas chaves de assinatura de JWT)
 // =============================================================================
 
 const corsHeaders = {
@@ -25,6 +26,9 @@ const json = (body: Record<string, unknown>, status = 200) =>
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { supabasePublishableKey } from '../_shared/stripe.ts';
 
 const EMAIL_SUPORTE = 'equipe.consertaja@gmail.com';
 
@@ -55,7 +59,8 @@ COMO FUNCIONA (CLIENTE)
 PAGAMENTO E REEMBOLSO
 - Pagamento por cartão de crédito, débito ou Pix, processado com segurança.
 - O pagamento é autorizado no agendamento e fica RETIDO; só é liberado ao
-  profissional depois que o serviço é concluído.
+  profissional depois que o serviço é concluído. O repasse ao profissional
+  é feito em até 72 horas após a conclusão do serviço.
 - Reembolso (estorno) só quando o serviço NÃO é concluído: prazo de entrega
   expirou, o profissional cancelou/recusou após o pagamento, ou cancelamento
   antes de iniciar. NÃO há reembolso por insatisfação com o resultado; nesse
@@ -103,6 +108,29 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders });
   }
   if (req.method !== 'POST') return json({ erro: 'Método não permitido.' }, 405);
+
+  // Só quem está logado no app pode usar o assistente.
+  const authorization = req.headers.get('Authorization') ?? '';
+  if (!authorization.startsWith('Bearer ')) {
+    return json({ erro: 'Faça login para usar o assistente.', codigo: 'sem_login' }, 401);
+  }
+  try {
+    const authClient = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      supabasePublishableKey(),
+    );
+    const { data, error } = await authClient.auth.getUser(
+      authorization.substring(7).trim(),
+    );
+    if (error || !data.user) {
+      return json(
+        { erro: 'Sessão inválida. Entre de novo no app.', codigo: 'sem_login', detalhe: error?.message ?? null },
+        401,
+      );
+    }
+  } catch (e) {
+    return json({ erro: 'Falha ao validar o login.', codigo: 'auth', detalhe: String(e) }, 500);
+  }
 
   const chave = Deno.env.get('GEMINI_API_KEY')?.trim();
   if (!chave) {
@@ -206,12 +234,18 @@ Deno.serve(async (req) => {
         {
           erro: 'Muita gente perguntando agora. Tente de novo em instantes.',
           codigo: 'limite',
+          detalhe: `Gemini 429: ${texto.slice(0, 300)}`,
         },
         429,
       );
     }
     return json(
-      { erro: 'O assistente não conseguiu responder agora.', codigo: 'ia' },
+      {
+        erro: 'O assistente não conseguiu responder agora.',
+        codigo: 'ia',
+        // Detalhe técnico (temporário, para diagnóstico na tela do app).
+        detalhe: `Gemini ${resposta.status}: ${texto.slice(0, 300)}`,
+      },
       502,
     );
   }

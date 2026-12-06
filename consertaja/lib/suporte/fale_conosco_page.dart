@@ -3,20 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../perguntas_frequentes.dart';
-import '../politica_de_privacidade.dart';
-import '../termos_de_uso.dart';
 import 'assistente_chat_page.dart';
 import 'atendimento_chat_page.dart';
-import 'botao_mascote.dart';
 import 'suporte_service.dart';
 
 /// Central de atendimento (SAC): assistente virtual, chat com atendente,
-/// e-mail, formulário, protocolos dos atendimentos e links úteis.
+/// e-mail e os protocolos dos atendimentos.
 class FaleConoscoPage extends StatefulWidget {
   const FaleConoscoPage({super.key, this.assuntoInicial});
 
-  /// Assunto já escolhido no formulário (ex.: "Problema no app").
+  /// Assunto do contato (ex.: "Problema no app (erro)"), usado no chat com
+  /// atendente e no e-mail.
   final String? assuntoInicial;
 
   @override
@@ -24,33 +21,14 @@ class FaleConoscoPage extends StatefulWidget {
 }
 
 class _FaleConoscoPageState extends State<FaleConoscoPage> {
-  static const _assuntos = [
-    'Dúvida sobre o app',
-    'Problema com um pedido',
-    'Pagamento ou reembolso',
-    'Problema no app (erro)',
-    'Minha conta e cadastro',
-    'Denúncia',
-    'Sugestão ou elogio',
-    'Outro assunto',
-  ];
+  String get _assunto {
+    final a = widget.assuntoInicial?.trim();
+    return a == null || a.isEmpty ? 'Atendimento' : a;
+  }
 
-  late String _assunto = _assuntos.contains(widget.assuntoInicial)
-      ? widget.assuntoInicial!
-      : _assuntos.first;
-  final _mensagem = TextEditingController();
-  final _pedido = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
   late Future<List<AtendimentoSuporte>> _atendimentos =
       SuporteService.meusAtendimentos();
   bool _abrindo = false;
-
-  @override
-  void dispose() {
-    _mensagem.dispose();
-    _pedido.dispose();
-    super.dispose();
-  }
 
   void _recarregar() {
     setState(() => _atendimentos = SuporteService.meusAtendimentos());
@@ -88,19 +66,11 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
     }
   }
 
-  Future<void> _enviarEmail({bool doFormulario = false}) async {
-    if (doFormulario && !_formKey.currentState!.validate()) return;
+  Future<void> _enviarEmail() async {
     final p = await SuporteService.perfil();
-    final corpo = StringBuffer();
-    if (doFormulario) {
-      corpo
-        ..writeln(_mensagem.text.trim())
-        ..writeln();
-      if (_pedido.text.trim().isNotEmpty) {
-        corpo.writeln('Número do pedido: ${_pedido.text.trim()}');
-      }
-    }
-    corpo
+    final corpo = StringBuffer()
+      ..writeln()
+      ..writeln()
       ..writeln('---')
       ..writeln('Enviado pelo app ConsertaJá')
       ..writeln('Tipo de conta: ${p['perfil'] ?? '-'}');
@@ -108,7 +78,7 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
       scheme: 'mailto',
       path: SuporteVisual.email,
       query: _codificar({
-        'subject': '[ConsertaJá] ${doFormulario ? _assunto : 'Contato'}',
+        'subject': '[ConsertaJá] $_assunto',
         'body': corpo.toString(),
       }),
     );
@@ -119,9 +89,6 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
         'Não encontrei um app de e-mail. Copiamos o endereço '
         '${SuporteVisual.email} para você.',
       );
-    } else if (doFormulario) {
-      _mensagem.clear();
-      _pedido.clear();
     }
   }
 
@@ -139,15 +106,10 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
       ..showSnackBar(SnackBar(content: Text(texto)));
   }
 
-  void _abrirPagina(Widget pagina) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => pagina));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: SuporteVisual.fundo,
-      floatingActionButton: const BotaoMascote(),
       body: Column(
         children: [
           _cabecalho(),
@@ -164,7 +126,7 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
                     imagem: SuporteVisual.mascote,
                     titulo: 'Assistente virtual',
                     descricao:
-                        'Respostas na hora, 24h. Escreva ou mande um áudio.',
+                        'Respostas na hora, 24h por dia.',
                     selo: 'Mais rápido',
                     aoTocar: _abrirAssistente,
                   ),
@@ -172,15 +134,14 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
                     icone: Icons.support_agent_rounded,
                     titulo: 'Chat com atendente',
                     descricao:
-                        'Converse com uma pessoa da nossa equipe. Avisamos '
-                        'por notificação quando responderem.',
+                        'Seg. a sex., das 9h às 18h.',
                     carregando: _abrindo,
                     aoTocar: _abrirAtendente,
                   ),
                   _canal(
                     icone: Icons.mail_outline_rounded,
                     titulo: 'E-mail',
-                    descricao: SuporteVisual.email,
+                    descricao: 'Respondemos em até 2 dias úteis.',
                     aoTocar: () => _enviarEmail(),
                     acaoExtra: IconButton(
                       tooltip: 'Copiar e-mail',
@@ -197,22 +158,9 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  _horarios(),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                   _titulo('Meus atendimentos'),
                   _listaAtendimentos(),
-                  const SizedBox(height: 22),
-                  _titulo('Envie sua mensagem por e-mail'),
-                  _formulario(),
-                  const SizedBox(height: 22),
-                  _titulo('Antes de entrar em contato'),
-                  _dicas(),
-                  const SizedBox(height: 22),
-                  _titulo('Links úteis'),
-                  _links(),
-                  const SizedBox(height: 16),
-                  _emergencia(),
                 ],
               ),
             ),
@@ -434,62 +382,6 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
     );
   }
 
-  Widget _horarios() {
-    Widget linha(IconData icone, String titulo, String valor) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Icon(icone, size: 18, color: SuporteVisual.azulEscuro),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              titulo,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: SuporteVisual.textoMuted,
-              ),
-            ),
-          ),
-          Text(
-            valor,
-            style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: SuporteVisual.textoEscuro,
-            ),
-          ),
-        ],
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: SuporteVisual.azul.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SuporteVisual.azul.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        children: [
-          linha(
-            Icons.smart_toy_outlined,
-            'Assistente virtual',
-            '24h, todos os dias',
-          ),
-          linha(
-            Icons.support_agent_rounded,
-            'Atendente (chat)',
-            'Seg. a sex., 9h às 18h',
-          ),
-          linha(
-            Icons.mail_outline_rounded,
-            'Resposta por e-mail',
-            'Até 2 dias úteis',
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _listaAtendimentos() {
     return FutureBuilder<List<AtendimentoSuporte>>(
       future: _atendimentos,
@@ -589,191 +481,6 @@ class _FaleConoscoPageState extends State<FaleConoscoPage> {
           ],
         );
       },
-    );
-  }
-
-  Widget _formulario() {
-    final borda = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-    );
-    final decoracao = InputDecoration(
-      filled: true,
-      fillColor: SuporteVisual.fundo,
-      border: borda,
-      enabledBorder: borda,
-      focusedBorder: borda.copyWith(
-        borderSide: const BorderSide(color: SuporteVisual.azul, width: 1.5),
-      ),
-    );
-    return _cartao(
-      padding: const EdgeInsets.all(14),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DropdownButtonFormField<String>(
-              initialValue: _assunto,
-              decoration: decoracao.copyWith(labelText: 'Assunto'),
-              items: [
-                for (final a in _assuntos)
-                  DropdownMenuItem(value: a, child: Text(a)),
-              ],
-              onChanged: (v) => setState(() => _assunto = v ?? _assunto),
-            ),
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _pedido,
-              keyboardType: TextInputType.number,
-              decoration: decoracao.copyWith(
-                labelText: 'Número do pedido (opcional)',
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _mensagem,
-              minLines: 4,
-              maxLines: 8,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: decoracao.copyWith(
-                labelText: 'Conte o que aconteceu',
-                alignLabelWithHint: true,
-              ),
-              validator: (v) => (v ?? '').trim().length < 10
-                  ? 'Escreva pelo menos uma frase.'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 48,
-              child: FilledButton.icon(
-                onPressed: () => _enviarEmail(doFormulario: true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: SuporteVisual.azul,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                icon: const Icon(Icons.send_rounded),
-                label: const Text(
-                  'Enviar por e-mail',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Abre o seu app de e-mail com a mensagem pronta para '
-              '${SuporteVisual.email}.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: SuporteVisual.textoMuted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dicas() {
-    const dicas = [
-      'Veja se sua dúvida já está nas Perguntas Frequentes.',
-      'Tenha em mãos o número do pedido, se for sobre um serviço.',
-      'Descreva o que aconteceu e, se possível, envie prints.',
-      'Nunca informe senha, código de verificação ou dados do cartão.',
-    ];
-    return _cartao(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        children: [
-          for (final d in dicas)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      size: 18,
-                      color: SuporteVisual.azul,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      d,
-                      style: const TextStyle(fontSize: 13.5, height: 1.35),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _links() {
-    Widget link(IconData icone, String titulo, Widget pagina) => ListTile(
-      leading: Icon(icone, color: SuporteVisual.azulEscuro),
-      title: Text(titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => _abrirPagina(pagina),
-    );
-    return _cartao(
-      child: Column(
-        children: [
-          link(
-            Icons.help_outline_rounded,
-            'Perguntas frequentes',
-            const PerguntasFrequentesPage(),
-          ),
-          const Divider(height: 1),
-          link(Icons.gavel_rounded, 'Termos de uso', const TermosDeUsoPage()),
-          const Divider(height: 1),
-          link(
-            Icons.shield_outlined,
-            'Política de privacidade',
-            const PoliticaDePrivacidadePage(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _emergencia() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFECACA)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Está em uma situação de risco? Ligue 190 (Polícia). O suporte '
-              'do app não atende emergências.',
-              style: TextStyle(fontSize: 13, height: 1.35),
-            ),
-          ),
-          TextButton(
-            onPressed: () => launchUrl(Uri(scheme: 'tel', path: '190')),
-            child: const Text(
-              'Ligar',
-              style: TextStyle(
-                color: Color(0xFFDC2626),
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

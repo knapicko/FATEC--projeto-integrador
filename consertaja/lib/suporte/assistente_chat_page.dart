@@ -41,6 +41,10 @@ class _AssistenteChatPageState extends State<AssistenteChatPage> {
   bool _pensando = false;
   bool _abrindoAtendimento = false;
 
+  // TEMPORÁRIO (diagnóstico): último erro técnico do assistente, mostrado
+  // num aviso vermelho no topo da conversa. Remover quando estiver estável.
+  String? _erroTecnico;
+
   // Gravação
   final _gravador = AudioRecorder();
   bool _gravando = false;
@@ -120,6 +124,7 @@ class _AssistenteChatPageState extends State<AssistenteChatPage> {
       final r = await pergunta();
       if (!mounted) return;
       setState(() {
+        _erroTecnico = null;
         if (indiceAudio != null) {
           _falas[indiceAudio] = FalaAssistente(
             autor: 'usuario',
@@ -139,7 +144,9 @@ class _AssistenteChatPageState extends State<AssistenteChatPage> {
       });
     } on AssistenteIndisponivel catch (e) {
       if (!mounted) return;
+      debugPrint('[assistente] ${e.mensagem} | ${e.detalhe}');
       setState(() {
+        _erroTecnico = e.detalhe ?? e.mensagem;
         if (indiceAudio != null) {
           _falas[indiceAudio] = FalaAssistente(
             autor: 'usuario',
@@ -303,6 +310,59 @@ class _AssistenteChatPageState extends State<AssistenteChatPage> {
 
   // ------------------------------------------------------------------- UI
 
+  // TEMPORÁRIO (diagnóstico): remover junto com _erroTecnico.
+  Widget _avisoErroTecnico(String detalhe) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFEBEE),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE57373)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.error_outline_rounded,
+              color: Color(0xFFC62828),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SelectableText.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(
+                    text: 'Erro do assistente\n',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  TextSpan(text: detalhe),
+                ],
+              ),
+              style: const TextStyle(
+                color: Color(0xFF8E1B1B),
+                fontSize: 12.5,
+                height: 1.35,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Fechar aviso',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.close_rounded, size: 18),
+            color: const Color(0xFFC62828),
+            onPressed: () => setState(() => _erroTecnico = null),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mostrarSugestoes = _falas.length == 1 && !_pensando;
@@ -311,6 +371,7 @@ class _AssistenteChatPageState extends State<AssistenteChatPage> {
       body: Column(
         children: [
           _cabecalho(),
+          if (_erroTecnico != null) _avisoErroTecnico(_erroTecnico!),
           Expanded(
             child: ListView(
               controller: _rolagem,

@@ -229,8 +229,8 @@ class _PerguntasFrequentesPageState extends State<PerguntasFrequentesPage> {
         _FaqItem(
           pergunta: 'Como recebo pelos serviços realizados?',
           resposta:
-              'Os valores são transferidos para a conta cadastrada em até 3 '
-              'dias úteis após a conclusão e confirmação do serviço pelo '
+              'Os valores são transferidos para a conta cadastrada em até 72 '
+              'horas após a conclusão e confirmação do serviço pelo '
               'cliente.',
         ),
         _FaqItem(
