@@ -263,8 +263,16 @@ class SuporteService {
         .from('suporte_mensagens')
         .stream(primaryKey: ['id_mensagem'])
         .eq('fk_atendimento', id)
-        .order('criado_em')
-        .map((rows) => [for (final r in rows) MensagemSuporte.fromMap(r)]);
+        // O padrão do stream é decrescente: aqui o chat precisa da mais
+        // antiga primeiro (a mais nova fica embaixo).
+        .order('id_mensagem', ascending: true)
+        .map((rows) {
+          final lista = [for (final r in rows) MensagemSuporte.fromMap(r)];
+          // Mensagens gravadas juntas (histórico do assistente) têm o mesmo
+          // horário; o id garante a ordem em que foram enviadas.
+          lista.sort((a, b) => a.id.compareTo(b.id));
+          return lista;
+        });
   }
 
   static Future<void> enviar(int idAtendimento, String texto) async {

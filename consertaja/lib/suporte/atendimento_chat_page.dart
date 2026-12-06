@@ -159,8 +159,30 @@ class _AtendimentoChatPageState extends State<AtendimentoChatPage> {
                         SuporteService.marcarLido(widget.idAtendimento),
                       );
                     }
-                    final historico = todas.where((m) => m.historico).toList();
-                    final conversa = todas.where((m) => !m.historico).toList();
+                    // Depois que o atendente responde, somem os avisos de
+                    // abertura: o histórico do assistente e as mensagens do
+                    // sistema anteriores à primeira resposta dele.
+                    final primeiraResposta = todas
+                        .where((m) => m.autor == 'admin')
+                        .map((m) => m.id)
+                        .fold<int?>(
+                          null,
+                          (menor, id) =>
+                              menor == null || id < menor ? id : menor,
+                        );
+                    final respondido = primeiraResposta != null;
+                    final historico = respondido
+                        ? const <MensagemSuporte>[]
+                        : todas.where((m) => m.historico).toList();
+                    final conversa = todas
+                        .where((m) => !m.historico)
+                        .where(
+                          (m) =>
+                              !respondido ||
+                              m.autor != 'sistema' ||
+                              m.id > primeiraResposta,
+                        )
+                        .toList();
                     return ListView(
                       controller: _rolagem,
                       padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
