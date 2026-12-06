@@ -7,7 +7,12 @@
 //
 // Secrets (Supabase > Edge Functions > Secrets):
 //   GEMINI_API_KEY   chave criada em https://aistudio.google.com/apikey
-//   GEMINI_MODEL     opcional (padrão: gemini-2.5-flash-lite)
+//   GEMINI_MODEL     opcional (padrão: gemini-3.5-flash-lite). Se o modelo
+//                    sair do ar (404) ou estiver sobrecarregado (503), tenta
+//                    de novo e depois o próximo da lista.
+//
+// Cada chamada é registrada em public.assistente_uso (uso x limite aparece
+// no dashboard, menu Suporte). Limites em public.assistente_config.
 //
 // Deploy:  supabase functions deploy assistente-suporte --no-verify-jwt
 // (o login é conferido aqui dentro, como nas outras funções do projeto: a
@@ -28,7 +33,7 @@ const json = (body: Record<string, unknown>, status = 200) =>
   });
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { supabasePublishableKey } from '../_shared/stripe.ts';
+import { supabasePublishableKey, supabaseSecretKey } from '../_shared/stripe.ts';
 
 const EMAIL_SUPORTE = 'equipe.consertaja@gmail.com';
 
@@ -114,6 +119,7 @@ Deno.serve(async (req) => {
   if (!authorization.startsWith('Bearer ')) {
     return json({ erro: 'Faça login para usar o assistente.', codigo: 'sem_login' }, 401);
   }
+  let authId = '';
   try {
     const authClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -128,6 +134,7 @@ Deno.serve(async (req) => {
         401,
       );
     }
+    authId = data.user.id;
   } catch (e) {
     return json({ erro: 'Falha ao validar o login.', codigo: 'auth', detalhe: String(e) }, 500);
   }
@@ -142,8 +149,41 @@ Deno.serve(async (req) => {
       503,
     );
   }
-  const modelo =
-    Deno.env.get('GEMINI_MODEL')?.trim() || 'gemini-2.5-flash-lite';
+  // O Google aposenta modelos de tempos em tempos: se um sumir (404), tenta
+  // o próximo. O alias "-latest" sempre aponta para o lite mais recente.
+  const modelos = [
+    Deno.env.get('GEMINI_MODEL')?.trim(),
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    // Último recurso quando os "lite" estão sobrecarregados (cota própria).
+    'gemini-flash-latest',
+  ].filter((m, i, l): m is string => !!m && l.indexOf(m) === i);
+
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, supabaseSecretKey());
+  const limites = await lerLimites(admin, authId);
+  if (limites) {
+    if (limites.usuarioUltimoMinuto >= limites.limiteUsuarioMinuto) {
+      return json(
+        {
+          erro: 'Você mandou muitas mensagens seguidas. Aguarde um pouquinho.',
+          codigo: 'limite',
+          aguardar_segundos: 30,
+        },
+        429,
+      );
+    }
+    if (limites.hoje >= limites.limiteDia) {
+      return json(
+        {
+          erro:
+            'O assistente atingiu o limite de uso de hoje. Fale com um ' +
+            'atendente ou tente amanhã.',
+          codigo: 'limite_diario',
+        },
+        429,
+      );
+    }
+  }
 
   let corpo: {
     historico?: Mensagem[];
@@ -198,7 +238,7 @@ Deno.serve(async (req) => {
     corpo.perfil ? `Ela usa o app como: ${String(corpo.perfil).slice(0, 20)}.` : '',
   ].filter(Boolean).join(' ');
 
-  const resposta = await fetch(
+  const pedir = (modelo: string) => fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
     {
       method: 'POST',
@@ -226,31 +266,67 @@ Deno.serve(async (req) => {
     },
   );
 
-  if (!resposta.ok) {
-    const texto = await resposta.text();
-    console.error('[assistente] Gemini', resposta.status, texto.slice(0, 500));
-    if (resposta.status === 429) {
+  // Sobrecarga (503/500/504) costuma passar em segundos: tenta de novo com
+  // espera crescente e, se continuar, passa para o próximo modelo.
+  const ESPERAS_MS = [0, 1200, 3000];
+  let tentativas = 0;
+  let modeloUsado = modelos[0];
+  let resposta: Response | null = null;
+  fora: for (const modelo of modelos) {
+    modeloUsado = modelo;
+    for (const espera of ESPERAS_MS) {
+      if (espera) await new Promise((r) => setTimeout(r, espera));
+      tentativas++;
+      resposta = await pedir(modelo);
+      if (resposta.ok || resposta.status === 429) break fora;
+      if (resposta.status === 404) break; // modelo aposentado: próximo
+      if (![500, 503, 504].includes(resposta.status)) break fora;
+      await resposta.body?.cancel();
+      console.warn('[assistente]', modelo, resposta.status, 'tentando de novo');
+    }
+    if (resposta && resposta.status === 404) await resposta.body?.cancel();
+  }
+
+  if (!resposta || !resposta.ok) {
+    const status = resposta?.status ?? 0;
+    const texto = resposta ? await resposta.text().catch(() => '') : '';
+    console.error('[assistente] Gemini', status, texto.slice(0, 500));
+    await registrar(admin, {
+      authId, modelo: modeloUsado, status, sucesso: false, tentativas,
+      audio: !!audio, erro: `${status}: ${texto.slice(0, 300)}`,
+    });
+    if (status === 429) {
+      const espera = Number(texto.match(/"retryDelay":\s*"(\d+)/)?.[1] ?? 30);
       return json(
         {
           erro: 'Muita gente perguntando agora. Tente de novo em instantes.',
           codigo: 'limite',
-          detalhe: `Gemini 429: ${texto.slice(0, 300)}`,
+          aguardar_segundos: Math.min(Math.max(espera, 5), 120),
         },
         429,
       );
     }
     return json(
       {
-        erro: 'O assistente não conseguiu responder agora.',
+        erro:
+          'O assistente está sobrecarregado agora. Tente de novo em ' +
+          'alguns segundos ou fale com um atendente.',
         codigo: 'ia',
-        // Detalhe técnico (temporário, para diagnóstico na tela do app).
-        detalhe: `Gemini ${resposta.status}: ${texto.slice(0, 300)}`,
+        aguardar_segundos: 10,
       },
       502,
     );
   }
 
   const dados = await resposta.json();
+  await registrar(admin, {
+    authId, modelo: modeloUsado, status: 200, sucesso: true, tentativas,
+    audio: !!audio,
+    tokensEntrada: dados?.usageMetadata?.promptTokenCount ?? 0,
+    tokensSaida:
+      (dados?.usageMetadata?.candidatesTokenCount ?? 0) +
+      (dados?.usageMetadata?.thoughtsTokenCount ?? 0),
+  });
   const texto: string =
     dados?.candidates?.[0]?.content?.parts
       ?.map((p: { text?: string }) => p.text ?? '')
@@ -271,3 +347,77 @@ Deno.serve(async (req) => {
     sugerir_atendente: saida.sugerir_atendente === true,
   });
 });
+
+// ------------------------------------------------------------- Uso e limites
+
+// deno-lint-ignore no-explicit-any
+type Admin = any;
+
+async function lerLimites(admin: Admin, authId: string) {
+  try {
+    const inicioDia = inicioDiaPacifico().toISOString();
+    const umMinuto = new Date(Date.now() - 60_000).toISOString();
+    const [config, hoje, doUsuario] = await Promise.all([
+      admin.from('assistente_config').select('*').eq('id', 1).maybeSingle(),
+      admin.from('assistente_uso').select('tentativas').gte('criado_em', inicioDia),
+      admin
+        .from('assistente_uso')
+        .select('id', { count: 'exact', head: true })
+        .eq('auth_id', authId)
+        .gte('criado_em', umMinuto),
+    ]);
+    if (config.error || hoje.error) return null; // tabelas ainda não criadas
+    return {
+      limiteDia: config.data?.limite_por_dia ?? 500,
+      limiteUsuarioMinuto: config.data?.limite_usuario_minuto ?? 6,
+      hoje: (hoje.data ?? []).reduce(
+        (t: number, r: { tentativas: number }) => t + (r.tentativas ?? 1),
+        0,
+      ),
+      usuarioUltimoMinuto: doUsuario.count ?? 0,
+    };
+  } catch (e) {
+    console.warn('[assistente] sem limites', e);
+    return null;
+  }
+}
+
+// O limite diário do Google zera à meia-noite do horário do Pacífico.
+function inicioDiaPacifico(): Date {
+  const agora = new Date();
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+  }).formatToParts(agora);
+  const v = (t: string) => Number(partes.find((p) => p.type === t)?.value);
+  const decorrido =
+    ((v('hour') % 24) * 3600 + v('minute') * 60 + v('second')) * 1000;
+  return new Date(agora.getTime() - decorrido - agora.getMilliseconds());
+}
+
+async function registrar(
+  admin: Admin,
+  u: {
+    authId: string; modelo: string; status: number; sucesso: boolean;
+    tentativas: number; audio: boolean; erro?: string;
+    tokensEntrada?: number; tokensSaida?: number;
+  },
+) {
+  try {
+    const { error } = await admin.from('assistente_uso').insert({
+      auth_id: u.authId,
+      modelo: u.modelo,
+      http_status: u.status,
+      sucesso: u.sucesso,
+      tentativas: u.tentativas,
+      audio: u.audio,
+      erro: u.erro ?? null,
+      tokens_entrada: u.tokensEntrada ?? 0,
+      tokens_saida: u.tokensSaida ?? 0,
+    });
+    if (error) console.warn('[assistente] uso não registrado', error.message);
+  } catch (e) {
+    console.warn('[assistente] uso não registrado', e);
+  }
+}

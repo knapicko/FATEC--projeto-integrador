@@ -199,9 +199,11 @@ class SuporteService {
                 .where((v) => v != null && '$v'.isNotEmpty)
                 .join(' · ')
           : '$detalhes';
+      final espera = detalhes is Map ? detalhes['aguardar_segundos'] : null;
       throw AssistenteIndisponivel(
         erro ?? 'O assistente está indisponível agora.',
         detalhe: 'HTTP ${e.status}${tecnico.isEmpty ? '' : ' · $tecnico'}',
+        aguardarSegundos: espera is num ? espera.toInt() : null,
       );
     } catch (e) {
       throw AssistenteIndisponivel(
@@ -287,12 +289,15 @@ class SuporteService {
 }
 
 class AssistenteIndisponivel implements Exception {
-  AssistenteIndisponivel(this.mensagem, {this.detalhe});
+  AssistenteIndisponivel(this.mensagem, {this.detalhe, this.aguardarSegundos});
   final String mensagem;
 
   /// Motivo técnico (status HTTP, resposta da IA). Usado no aviso de
   /// diagnóstico da tela do assistente.
   final String? detalhe;
+
+  /// Quanto tempo esperar antes de mandar outra mensagem (limite da IA).
+  final int? aguardarSegundos;
   @override
   String toString() => mensagem;
 }
