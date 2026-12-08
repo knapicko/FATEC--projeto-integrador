@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'prestador_publico_service.dart';
 import 'solicitacoes_service.dart';
 
 SupabaseClient get _db => Supabase.instance.client;
@@ -141,23 +142,21 @@ class PedidosClienteService {
         'nome_empresa, foto_url_empresa',
         col('fk_grupo_empresa'),
       ),
-      porId(
-        'dados_profissionais',
-        'id_profissional',
-        'fk_usuario',
-        col('fk_profissional'),
-      ),
     ]);
     final status = resultados[0];
     final servicos = resultados[1];
     final temps = resultados[2];
     final grupos = resultados[3];
-    final profs = resultados[4];
-    final usuarios =
-        await porId('usuarios', 'id_usuario', 'nome, foto_perfil_url', {
-          for (final p in profs.values)
-            if (p['fk_usuario'] != null) (p['fk_usuario'] as num).toInt(),
-        });
+    // O cliente não lê dados_profissionais (RLS): nome e foto do
+    // profissional vêm da função do servidor prestadores_publicos.
+    final prestadores = await PrestadorPublicoService.buscarVarios(
+      idsProfissional: col('fk_profissional'),
+    );
+    final profs = prestadores.profissionais;
+    final usuarios = <int, Map<String, dynamic>>{
+      for (final p in profs.values)
+        if (p['fk_usuario'] != null) (p['fk_usuario'] as num).toInt(): p,
+    };
 
     Set<int> avaliados = {};
     try {
