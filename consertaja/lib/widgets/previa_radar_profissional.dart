@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'aviso_obrigatorio.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -22,9 +24,14 @@ class PreviaRadarProfissional extends StatefulWidget {
     required this.aoTocar,
     this.altura = 170,
     this.chaveInfo,
+    this.semEndereco = false,
   });
 
   final VoidCallback aoTocar;
+
+  /// Profissional sem endereço cadastrado: borda amarela animada em volta
+  /// do mapa (obrigatório pendente).
+  final bool semEndereco;
   final double altura;
 
   /// Chave do texto "Há N solicitações..." (destaque do tutorial).
@@ -109,73 +116,76 @@ class _PreviaRadarProfissionalState extends State<PreviaRadarProfissional> {
       children: [
         GestureDetector(
           onTap: widget.aoTocar,
-          child: Container(
-            height: widget.altura,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0F4F8),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE0E7EF)),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: _mapa()),
-                  // "Abrir" no canto: deixa claro que o card é tocável.
-                  Positioned(
-                    right: 8,
-                    bottom: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x22000000),
-                            blurRadius: 6,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Abrir Radar',
-                            style: TextStyle(
-                              color: _azul,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+          child: BordaObrigatoriaAnimada(
+            ativa: widget.semEndereco,
+            child: Container(
+              height: widget.altura,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F4F8),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE0E7EF)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: _mapa()),
+                    // "Abrir" no canto: deixa claro que o card é tocável.
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x22000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
                             ),
-                          ),
-                          SizedBox(width: 2),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: _azul,
-                            size: 16,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_carregando)
-                    const Positioned(
-                      top: 8,
-                      left: 8,
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: _azul,
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Abrir Radar',
+                              style: TextStyle(
+                                color: _azul,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 2),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: _azul,
+                              size: 16,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                ],
+                    if (_carregando)
+                      const Positioned(
+                        top: 8,
+                        left: 8,
+                        child: SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _azul,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -253,21 +263,24 @@ class _PreviaRadarProfissionalState extends State<PreviaRadarProfissional> {
   }
 
   Widget _bolinha(double tamanho, {required double borda, IconData? icone}) {
-    return CorOriginal(interface: true, child: Container(
-      width: tamanho,
-      height: tamanho,
-      decoration: BoxDecoration(
-        color: _azul,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: borda),
-        boxShadow: [
-          BoxShadow(color: _azul.withValues(alpha: 0.45), blurRadius: 6),
-        ],
+    return CorOriginal(
+      interface: true,
+      child: Container(
+        width: tamanho,
+        height: tamanho,
+        decoration: BoxDecoration(
+          color: _azul,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: borda),
+          boxShadow: [
+            BoxShadow(color: _azul.withValues(alpha: 0.45), blurRadius: 6),
+          ],
+        ),
+        child: icone == null
+            ? null
+            : Icon(icone, color: Colors.white, size: tamanho * 0.5),
       ),
-      child: icone == null
-          ? null
-          : Icon(icone, color: Colors.white, size: tamanho * 0.5),
-    ));
+    );
   }
 
   Widget _textoResumo() {
