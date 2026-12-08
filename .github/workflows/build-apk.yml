@@ -38,6 +38,9 @@ jobs:
           storeFile=upload.jks
           PROPS
 
+      - name: Instalar CMake do Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1"
+
       - run: flutter pub get
 
       - name: Build
