@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'perfil_loja.dart';
 import 'perfil_profissional.dart';
 import 'services/lista_servicos_service.dart';
+import 'services/prestador_publico_service.dart';
 import 'services/servicos_profissional_service.dart';
 import 'meus_enderecos.dart';
 import 'utils/fluxo_solicitacao.dart';
@@ -222,10 +223,11 @@ class _ListaServicosState extends State<ListaServicos> {
         }
 
         // Busca dados do prestador (detalhe público)
-        String nomePrestador = 'Caedss';
+        String nomePrestador = idGrupoEmpresa != null
+            ? 'Loja'
+            : 'Profissional';
         String? fotoPrestador;
-        String enderecoPrestador =
-            'Travessa Doutor Eduardo Maffei, 87, Casa 3,...';
+        String enderecoPrestador = 'Endereço não cadastrado';
         String? tagEmpresa;
         bool ehLoja = idGrupoEmpresa != null;
         String tipoPrestador = ehLoja ? 'empresa' : 'cpf';
@@ -245,22 +247,16 @@ class _ListaServicosState extends State<ListaServicos> {
           }
         } catch (_) {}
 
-        // Formas de pagamento reais da conta que oferece o serviço.
+        // Formas de pagamento reais da conta que oferece o serviço. O
+        // cliente não lê dados_profissionais (RLS): passa pela função do
+        // servidor prestadores_publicos.
         var pagamentos = const <String>[];
         try {
-          final conta = await _supabase
-              .from(
-                idGrupoEmpresa != null
-                    ? 'grupo_empresa'
-                    : 'dados_profissionais',
-              )
-              .select('pagamento_aceito')
-              .eq(
-                idGrupoEmpresa != null ? 'id_grupo_empresa' : 'id_profissional',
-                idGrupoEmpresa ?? idProfissional ?? -1,
-              )
-              .maybeSingle();
-          pagamentos = formasDePagamento(conta?['pagamento_aceito']);
+          final conta = await PrestadorPublicoService.buscar(
+            idProfissional: idProfissional,
+            idGrupoEmpresa: idGrupoEmpresa,
+          );
+          pagamentos = formasDePagamento(conta.pagamentoAceito);
         } catch (_) {}
 
         listaMontada.add(
