@@ -13,6 +13,7 @@ import 'utils/fluxo_solicitacao.dart';
 import 'pagamento_pedido.dart';
 import 'models/stripe_pagamento.dart';
 import 'qrcode_pix.dart';
+import 'services/prestador_publico_service.dart';
 import 'services/stripe_pagamento_service.dart';
 import 'perfil_loja.dart';
 import 'perfil_profissional.dart';
@@ -399,24 +400,16 @@ class _DetalhesPedidoPageState extends State<DetalhesPedidoPage>
       } else if (fkProf != null && fkProf > 0) {
         _ehLoja = false;
         try {
-          final pRow = await _db
-              .from('dados_profissionais')
-              .select('id_profissional, fk_usuario, fk_grupo_empresa')
-              .eq('id_profissional', fkProf)
-              .maybeSingle();
-
-          final idU = (pRow?['fk_usuario'] as num?)?.toInt();
-          if (idU != null) {
-            final uRow = await _db
-                .from('usuarios')
-                .select('nome, foto_perfil_url')
-                .eq('id_usuario', idU)
-                .maybeSingle();
-            if (uRow != null) {
-              _nomePrestador = (uRow['nome'] ?? 'Profissional').toString();
-              _fotoPrestador = uRow['foto_perfil_url']?.toString();
-            }
-          }
+          // O cliente não lê dados_profissionais (RLS): nome e foto vêm da
+          // função do servidor prestadores_publicos.
+          final prestador = await PrestadorPublicoService.buscar(
+            idProfissional: fkProf,
+          );
+          final dados = prestador.profissional;
+          final nome = dados['nome']?.toString().trim() ?? '';
+          if (nome.isNotEmpty) _nomePrestador = nome;
+          final foto = dados['foto_perfil_url']?.toString().trim() ?? '';
+          if (foto.isNotEmpty) _fotoPrestador = foto;
         } catch (_) {}
 
         _enderecoPrestador = await _buscarEnderecoProfissional(fkProf);
