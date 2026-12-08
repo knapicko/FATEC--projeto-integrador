@@ -451,8 +451,20 @@ class _ConversationalOnboardingScreenState
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    SizedBox(
-                                      height: _upperAreaHeight(step),
+                                    // Altura animada: ao trocar de etapa
+                                    // (ex.: balões -> formulário de senha) a
+                                    // caixa desliza até o novo lugar em vez
+                                    // de pular.
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        end: _upperAreaHeight(step),
+                                      ),
+                                      duration: duracao(const Duration(
+                                        milliseconds: 520,
+                                      )),
+                                      curve: Curves.easeInOutCubic,
+                                      builder: (context, altura, child) =>
+                                          SizedBox(height: altura, child: child),
                                       child: Align(
                                         alignment: Alignment.bottomCenter,
                                         child: AnimatedSize(
@@ -558,10 +570,24 @@ class _ConversationalOnboardingScreenState
                                         size: _caixaSizeForStep(step, context),
                                       ),
                                     ),
-                                    if (isSplash) ...[
-                                      const SizedBox(height: 22),
-                                      _buildSplashLogo(),
-                                    ],
+                                    // Logo da abertura: entra/sai
+                                    // animando a altura, para a caixa não
+                                    // pular quando ele some.
+                                    AnimatedSize(
+                                      duration: duracao(const Duration(
+                                        milliseconds: 520,
+                                      )),
+                                      curve: Curves.easeInOutCubic,
+                                      child: isSplash
+                                          ? Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const SizedBox(height: 22),
+                                                _buildSplashLogo(),
+                                              ],
+                                            )
+                                          : const SizedBox(width: 1),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -1928,6 +1954,18 @@ class _CaixaFalanteState extends State<_CaixaFalante>
 
   @override
   Widget build(BuildContext context) {
+    // Tamanho animado quadro a quadro (um valor só para a caixa inteira):
+    // antes o contêiner animava, mas a imagem trocava de tamanho na hora e
+    // a caixa "pulava" entre as etapas.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: widget.size),
+      duration: duracao(const Duration(milliseconds: 520)),
+      curve: Curves.easeInOutCubic,
+      builder: (context, tamanho, _) => _construir(tamanho),
+    );
+  }
+
+  Widget _construir(double tamanho) {
     // Sem piscar: os 8 quadros da fala e a pose parada ficam SEMPRE
     // montados (e com a imagem já decodificada); só a opacidade muda. Antes,
     // cada troca de boca criava uma imagem nova, que podia ficar um quadro
@@ -1940,11 +1978,9 @@ class _CaixaFalanteState extends State<_CaixaFalante>
     final caixa = Stack(
       alignment: Alignment.center,
       children: [
-        AnimatedContainer(
-          duration: duracao(const Duration(milliseconds: 520)),
-          curve: Curves.easeInOutCubic,
-          width: widget.size,
-          height: widget.size,
+        SizedBox(
+          width: tamanho,
+          height: tamanho,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -1963,7 +1999,11 @@ class _CaixaFalanteState extends State<_CaixaFalante>
         ),
         Opacity(
           opacity: mostraQuadro ? 0 : 1,
-          child: CaixaCharacter(asset: widget.poseParada, size: widget.size),
+          child: CaixaCharacter(
+            asset: widget.poseParada,
+            size: tamanho,
+            animarTamanho: false,
+          ),
         ),
       ],
     );
