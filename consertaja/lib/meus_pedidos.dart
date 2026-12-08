@@ -15,6 +15,7 @@ import 'tela_home.dart';
 import 'tela_mensagens.dart';
 import 'tela_meu_perfil_cliente.dart';
 import 'models/stripe_pagamento.dart';
+import 'services/prestador_publico_service.dart';
 import 'services/stripe_pagamento_service.dart';
 import 'utils/app_navigation_util.dart';
 import 'utils/bottom_navigation_bar_cliente.dart';
@@ -321,11 +322,24 @@ class MeusPedidosState extends State<MeusPedidosPage>
     }
     final Map<int, int> userPorProf = {};
     final Map<int, int> grupoPorProf = {};
+    // O cliente não lê dados_profissionais (RLS): passa pela função do
+    // servidor prestadores_publicos (que já traz nome e foto).
+    final Map<int, Map<String, dynamic>> usersProf = {};
     if (idsProf.isNotEmpty) {
-      final dRows = await db
-          .from('dados_profissionais')
-          .select('id_profissional, fk_usuario, fk_grupo_empresa')
-          .inFilter('id_profissional', idsProf.toList());
+      final prestadores = await PrestadorPublicoService.buscarVarios(
+        idsProfissional: idsProf,
+      );
+      final dRows = prestadores.profissionais.values;
+      for (final d in dRows) {
+        final iu = (d['fk_usuario'] as num?)?.toInt();
+        if (iu != null && d['nome'] != null) {
+          usersProf[iu] = {
+            'id_usuario': iu,
+            'nome': d['nome'],
+            'foto_perfil_url': d['foto_perfil_url'],
+          };
+        }
+      }
       for (final d in dRows) {
         final id = (d['id_profissional'] as num?)?.toInt();
         if (id == null) continue;
@@ -351,12 +365,15 @@ class MeusPedidosState extends State<MeusPedidosPage>
         if (id != null) grupos[id] = Map<String, dynamic>.from(g);
       }
     }
-    final Map<int, Map<String, dynamic>> usersProf = {};
-    if (userPorProf.values.isNotEmpty) {
+    final faltamUsuarios = userPorProf.values
+        .where((id) => !usersProf.containsKey(id))
+        .toSet()
+        .toList();
+    if (faltamUsuarios.isNotEmpty) {
       final uRows = await db
           .from('usuarios')
           .select('id_usuario, nome, foto_perfil_url')
-          .inFilter('id_usuario', userPorProf.values.toSet().toList());
+          .inFilter('id_usuario', faltamUsuarios);
       for (final u in uRows) {
         final id = (u['id_usuario'] as num?)?.toInt();
         if (id != null) usersProf[id] = Map<String, dynamic>.from(u);
