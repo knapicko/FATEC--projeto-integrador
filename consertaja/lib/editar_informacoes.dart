@@ -1294,7 +1294,6 @@ class _EditarInformacoesPageState extends State<EditarInformacoesPage> {
                   icone: Icons.email_outlined,
                   rotulo: 'E-mail',
                   valor: _email.isNotEmpty ? _email : 'Não informado',
-                  selo: _email.isEmpty ? null : _selo(_emailConfirmed),
                   acao: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1312,7 +1311,6 @@ class _EditarInformacoesPageState extends State<EditarInformacoesPage> {
                   icone: Icons.phone_iphone_rounded,
                   rotulo: 'Celular',
                   valor: _telefone.isNotEmpty ? _telefone : 'Não informado',
-                  selo: _telefone.isEmpty ? null : _selo(_telefoneConfirmado),
                   acao: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1509,22 +1507,6 @@ class _EditarInformacoesPageState extends State<EditarInformacoesPage> {
           ),
         ),
       ],
-    ),
-  );
-
-  Widget _selo(bool verificado) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-    decoration: BoxDecoration(
-      color: verificado ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Text(
-      verificado ? 'Verificado' : 'Não verificado',
-      style: TextStyle(
-        color: verificado ? _verde : const Color(0xFFB45309),
-        fontSize: 10.5,
-        fontWeight: FontWeight.w800,
-      ),
     ),
   );
 }
