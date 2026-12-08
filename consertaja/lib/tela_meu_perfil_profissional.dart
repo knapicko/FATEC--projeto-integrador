@@ -507,8 +507,8 @@ class _TelaMeuPerfilProfissionalPageState
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
-              children: const [
-                SizedBox(
+              children: [
+                const SizedBox(
                   width: 28,
                   child: Center(
                     child: Icon(
@@ -518,8 +518,8 @@ class _TelaMeuPerfilProfissionalPageState
                     ),
                   ),
                 ),
-                SizedBox(width: 12),
-                Expanded(
+                const SizedBox(width: 12),
+                const Expanded(
                   child: Text(
                     'Editar Meus Dados',
                     style: TextStyle(
@@ -529,7 +529,16 @@ class _TelaMeuPerfilProfissionalPageState
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, color: Color(0xFFB0B0B0), size: 20),
+                // Conta do Google sem senha: "!" até criar uma.
+                if (!RequisitosConta.contaTemSenha()) ...[
+                  const SeloPendente(),
+                  const SizedBox(width: 6),
+                ],
+                const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFFB0B0B0),
+                  size: 20,
+                ),
               ],
             ),
           ),
