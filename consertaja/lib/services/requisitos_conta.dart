@@ -49,7 +49,8 @@ class RequisitosConta {
     if (profissional) {
       _ultimaProfissional = agora;
       final pend = await pendenciasProfissional();
-      abaPendenteProfissional.value = pend.isNotEmpty;
+      // Conta do Google sem senha também marca a aba (igual ao cliente).
+      abaPendenteProfissional.value = pend.isNotEmpty || !contaTemSenha();
     } else {
       _ultimaCliente = agora;
       abaPendenteCliente.value =
