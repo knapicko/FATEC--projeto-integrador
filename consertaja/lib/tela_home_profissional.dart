@@ -29,6 +29,8 @@ import 'tela_mensagens.dart';
 import 'utils/cor_oficio.dart';
 import 'utils/bottom_navigation_bar_profissional.dart';
 import 'utils/iniciais.dart';
+import 'widgets/aviso_obrigatorio.dart';
+import 'widgets/indicador_obrigatorio_rolagem.dart';
 import 'widgets/skeleton_loading.dart';
 import 'widgets/tag_oficio.dart';
 import 'utils/app_navigation_util.dart';
@@ -1074,6 +1076,8 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
         final total = convites.length;
         return SinoNotificacoes(
           cor: _primaryBlue,
+          // Mesmo tamanho do ícone do "?" ao lado.
+          tamanho: 24,
           extra: total,
           aoTocar: () => Navigator.of(context).push(
             MaterialPageRoute(
@@ -1936,7 +1940,8 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
     }
     if (mounted) setState(() => _pendencias = pendencias);
     // Mesmo aviso no ícone da aba Perfil/Empresa da barra inferior.
-    RequisitosConta.abaPendenteProfissional.value = pendencias.isNotEmpty;
+    RequisitosConta.abaPendenteProfissional.value =
+        pendencias.isNotEmpty || !RequisitosConta.contaTemSenha();
   }
 
   /// Abre um atalho e, na volta, reconfere o que ainda falta preencher.
@@ -3777,8 +3782,15 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
       child: Scaffold(
         backgroundColor: _background,
         body: SafeArea(
-          // Arrastar para baixo recarrega a home (dados, agenda, avisos...).
-          child: RefreshIndicator(
+          // Ainda falta algo obrigatório e o card de atalhos (onde ficam os
+          // "!") está fora da tela: bolinha amarela com seta apontando para
+          // ele, em cima ou embaixo.
+          child: IndicadorObrigatorioRolagem(
+            rolagem: _rolagem,
+            alvo: _kAtalhos,
+            ativo: !widget.isVisitante && _pendencias.isNotEmpty,
+            // Arrastar para baixo recarrega a home (dados, agenda, avisos...).
+            child: RefreshIndicator(
             color: _primaryBlue,
             onRefresh: () async {
               _recarregarPaginaAtual();
@@ -3952,18 +3964,35 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
                                                 ],
                                               ),
                                             ),
-                                            BotaoAjuda(
-                                              key: _kAjuda,
-                                              cor: _primaryBlue,
-                                              passos: () => _passosHomeProf(
-                                                apresentacao: false,
-                                                cnpj: false,
-                                                temAreas:
-                                                    _kAreas.currentContext !=
-                                                    null,
-                                              ),
+                                            // "?" e sino lado a lado, com o
+                                            // mesmo tamanho (48x48) e
+                                            // centralizados na mesma linha.
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                BotaoAjuda(
+                                                  key: _kAjuda,
+                                                  cor: _primaryBlue,
+                                                  passos: () => _passosHomeProf(
+                                                    apresentacao: false,
+                                                    cnpj: false,
+                                                    temAreas:
+                                                        _kAreas.currentContext !=
+                                                        null,
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: 48,
+                                                  height: 48,
+                                                  child: Center(
+                                                    child:
+                                                        _buildBotaoNotificacao(),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            _buildBotaoNotificacao(),
                                           ],
                                         ),
                                         if (oficios.isNotEmpty) ...[
@@ -4063,6 +4092,9 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
                 PreviaRadarProfissional(
                   key: ValueKey('previaRadar$_versaoPreviaRadar'),
                   chaveInfo: _kRadarInfo,
+                  // Sem endereço cadastrado: borda amarela animada no mapa.
+                  semEndereco:
+                      !widget.isVisitante && _pendencias.contains('enderecos'),
                   aoTocar: () async {
                     await Navigator.of(context).push(
                       AppNavigationUtil.rotaSemAnimacao(
@@ -4190,6 +4222,7 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
                 const SizedBox(height: 20),
               ],
             ),
+          ),
           ),
         ),
         bottomNavigationBar: BottomNavigationBarProfissional(
@@ -5173,25 +5206,8 @@ class _TelaHomeProfissionalState extends State<TelaHomeProfissional> {
                 scale: pendente && !bloqueado ? 1 : 0,
                 duration: duracao(const Duration(milliseconds: 220)),
                 curve: Curves.easeOutBack,
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: const Text(
-                    '!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      height: 1,
-                    ),
-                  ),
-                ),
+                // Mesmo selo animado (pulsa devagar) do resto do app.
+                child: const SeloObrigatorio(animarEntrada: false),
               ),
             ),
           ],
