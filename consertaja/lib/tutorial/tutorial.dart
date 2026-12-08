@@ -330,12 +330,25 @@ class _TutorialOverlayState extends State<_TutorialOverlay>
     if (destino == null) {
       yAlvo = (tela.height - hc - t) * 0.45 + hc;
     } else {
+      // Com o indicador (círculo pulsando + seta embaixo à esquerda do
+      // alvo, ex.: o botão "?"), o balão desce além dele: antes ficava por
+      // cima da seta.
+      var folgaAbaixo = 10.0;
+      var folgaAcima = 10.0;
+      if (_passo.apontar) {
+        final base = math.max(destino.width, destino.height) / 2;
+        final c = destino.center.dy;
+        final fundoSeta = c + (base + 36) * 0.7071 + 22;
+        final fundoCirculo = c + base + 18;
+        folgaAbaixo = math.max(fundoSeta, fundoCirculo) - destino.bottom + 12;
+        folgaAcima = destino.top - (c - base - 18) + 12;
+      }
       final abaixo = tela.height - pad.bottom - 12 - destino.bottom;
       final acima = destino.top - pad.top - 12;
-      final precisa = hc + t + 10;
+      final precisa = hc + t + folgaAbaixo;
       yAlvo = abaixo >= precisa || abaixo >= acima
-          ? destino.bottom + 10 + hc
-          : destino.top - 10 - t;
+          ? destino.bottom + folgaAbaixo + hc
+          : destino.top - folgaAcima - t;
     }
     yAlvo = yAlvo.clamp(pad.top + 8 + hc, tela.height - pad.bottom - t - 8);
     _yCaixa = _yCaixa < 0 ? yAlvo : _yCaixa + (yAlvo - _yCaixa) * k;
