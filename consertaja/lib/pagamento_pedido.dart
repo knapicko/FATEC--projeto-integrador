@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'qrcode_pix.dart';
 import 'pedido_pago.dart';
+import 'services/prestador_publico_service.dart';
 import 'services/stripe_pagamento_service.dart';
 import 'tela_meu_perfil_cliente.dart';
 import 'utils/iniciais.dart';
@@ -401,41 +402,36 @@ class _PagamentoPedidoPageState extends State<PagamentoPedidoPage>
     String? pagamentoAceito;
     String? condicoes;
 
-    if (fkGrupo != null && fkGrupo > 0) {
-      final grupo = await _db
-          .from('grupo_empresa')
-          .select(
-            'nome_empresa, foto_url_empresa, pagamento_aceito, condicoes_parcela',
-          )
-          .eq('id_grupo_empresa', fkGrupo)
-          .maybeSingle();
-      final nome = grupo?['nome_empresa']?.toString().trim() ?? '';
-      if (nome.isNotEmpty) _nomeProfissional = nome;
-      final foto = grupo?['foto_url_empresa']?.toString().trim();
-      if (foto != null && foto.isNotEmpty) _fotoProfissional = foto;
-      pagamentoAceito = grupo?['pagamento_aceito']?.toString();
-      condicoes = grupo?['condicoes_parcela']?.toString();
-    } else if (fkProf != null && fkProf > 0) {
-      final dados = await _db
-          .from('dados_profissionais')
-          .select('fk_usuario, pagamento_aceito, condicoes_parcela')
-          .eq('id_profissional', fkProf)
-          .maybeSingle();
+    // O cliente não lê dados_profissionais (RLS): nome, foto e pagamento
+    // aceito vêm da função do servidor prestadores_publicos. Sem isso o
+    // pagamento_aceito vinha nulo e só sobrava o Pix.
+    final temGrupo = fkGrupo != null && fkGrupo > 0;
+    final temProf = fkProf != null && fkProf > 0;
+    if (temGrupo || temProf) {
+      final prestador = await PrestadorPublicoService.buscar(
+        idProfissional: temProf ? fkProf : null,
+        idGrupoEmpresa: temGrupo ? fkGrupo : null,
+      );
+      final pag = prestador.pagamentoAceito;
+      pagamentoAceito = pag is List ? pag.join(',') : pag?.toString();
+      condicoes = prestador.condicoesParcela;
 
-      pagamentoAceito = dados?['pagamento_aceito']?.toString();
-      condicoes = dados?['condicoes_parcela']?.toString();
-      final fkUsuario = (dados?['fk_usuario'] as num?)?.toInt();
-      if (fkUsuario != null) {
-        final usuario = await _db
-            .from('usuarios')
-            .select('nome, foto_perfil_url')
-            .eq('id_usuario', fkUsuario)
-            .maybeSingle();
-        final nome = usuario?['nome']?.toString().trim() ?? '';
-        if (nome.isNotEmpty) _nomeProfissional = nome;
-        final foto = usuario?['foto_perfil_url']?.toString().trim();
-        if (foto != null && foto.isNotEmpty) _fotoProfissional = foto;
-      }
+      final origem = prestador.temGrupo
+          ? prestador.grupo
+          : prestador.profissional;
+      final nome =
+          (prestador.temGrupo ? origem['nome_empresa'] : origem['nome'])
+              ?.toString()
+              .trim() ??
+          '';
+      if (nome.isNotEmpty) _nomeProfissional = nome;
+      final foto =
+          (prestador.temGrupo
+                  ? origem['foto_url_empresa']
+                  : origem['foto_perfil_url'])
+              ?.toString()
+              .trim();
+      if (foto != null && foto.isNotEmpty) _fotoProfissional = foto;
     }
 
     _condicoesParcela = condicoes;
