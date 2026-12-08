@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/servico_catalogo.dart';
 import '../models/servico_profissional.dart';
 import '../utils/funcao_servico.dart';
+import 'prestador_publico_service.dart';
 import '../utils/texto_busca.dart';
 
 class ServicosProfissionalService {
@@ -420,33 +421,23 @@ class ServicosProfissionalService {
       final servico = ServicoProfissional.fromMap(row);
       // Visitante (sem login) pode não ter acesso a algumas tabelas: cada
       // consulta abaixo é opcional e não derruba os dados do serviço.
-      final dadosProf = await _opcional(
-        () => _supabase
-            .from('dados_profissionais')
-            .select('id_profissional, fk_usuario, fk_grupo_empresa, fk_perfil')
-            .eq('id_profissional', servico.fkProfissional)
-            .maybeSingle(),
-      );
-
-      final idPerfilProf = (dadosProf?['fk_perfil'] as num?)?.toInt();
-      final idUsuarioProf = (dadosProf?['fk_usuario'] as num?)?.toInt();
       // A identidade exibida é determinada pelo próprio serviço. Um vínculo
       // do profissional com uma empresa não transforma automaticamente um
       // serviço independente em serviço da empresa.
       final idGrupo = servico.fkGrupoEmpresa;
 
+      // O cliente não lê dados_profissionais (RLS): a leitura passa pela
+      // função do servidor prestadores_publicos.
+      final prestador = await PrestadorPublicoService.buscar(
+        idProfissional: servico.fkProfissional,
+        idGrupoEmpresa: idGrupo,
+      );
+      final dadosProf = prestador.profissional;
+      final idPerfilProf = prestador.fkPerfil;
+      final idUsuarioProf = prestador.fkUsuario;
+
       Map<String, dynamic>? grupo;
-      if (idGrupo != null) {
-        grupo = await _opcional<Map<String, dynamic>?>(
-          () => _supabase
-              .from('grupo_empresa')
-              .select(
-                'id_grupo_empresa, nome_empresa, tag_empresa, cor_tag_empresa, foto_url_empresa, fk_perfil',
-              )
-              .eq('id_grupo_empresa', idGrupo)
-              .maybeSingle(),
-        );
-      }
+      if (prestador.temGrupo) grupo = prestador.grupo;
 
       String tipoPerfil = '';
       if (idPerfilProf != null) {
@@ -517,14 +508,18 @@ class ServicosProfissionalService {
               (dono?['fk_usuario'] as num?)?.toInt() ?? idUsuarioProf;
         }
       } else if (idUsuarioProf != null) {
-        final usuario = await _opcional(
-          () => _supabase
-              .from('usuarios')
-              .select('nome, foto_perfil_url')
-              .eq('id_usuario', idUsuarioProf)
-              .maybeSingle(),
-        );
-        nomePrestador = usuario?['nome']?.toString().trim() ?? nomePrestador;
+        // Nome e foto já vêm da função; a leitura direta fica de reserva.
+        final usuario = dadosProf['nome'] != null
+            ? dadosProf
+            : await _opcional(
+                () => _supabase
+                    .from('usuarios')
+                    .select('nome, foto_perfil_url')
+                    .eq('id_usuario', idUsuarioProf)
+                    .maybeSingle(),
+              );
+        final nome = usuario?['nome']?.toString().trim() ?? '';
+        if (nome.isNotEmpty) nomePrestador = nome;
         fotoPrestador = usuario?['foto_perfil_url']?.toString();
       }
 
