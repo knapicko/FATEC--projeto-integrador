@@ -750,15 +750,23 @@ class CaixaCharacter extends StatelessWidget {
     this.size = 210,
     this.offsetY = 0,
     this.semTransicao = false,
+    this.animarTamanho = true,
   });
 
   /// Troca de imagem na hora (boca abrindo/fechando ao falar).
   final bool semTransicao;
 
+  /// Anima sozinho as mudanças de [size]. Desligado quando quem usa já
+  /// passa o tamanho animado quadro a quadro (senão as duas animações
+  /// "brigam" e a caixa fica atrasada).
+  final bool animarTamanho;
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: duracao(const Duration(milliseconds: 520)),
+      duration: duracao(
+        animarTamanho ? const Duration(milliseconds: 520) : Duration.zero,
+      ),
       curve: Curves.easeInOutCubic,
       width: size,
       height: size,
