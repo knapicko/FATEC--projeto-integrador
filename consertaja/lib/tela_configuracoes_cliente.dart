@@ -29,7 +29,7 @@ import 'widgets/skeleton_loading.dart';
 import 'suporte/fale_conosco_page.dart';
 
 /// Versão mostrada no rodapé das configurações.
-const String kVersaoApp = '0.9.0';
+const String kVersaoApp = '1.0.0';
 
 class TelaConfiguracoesClientePage extends StatefulWidget {
   const TelaConfiguracoesClientePage({super.key});
