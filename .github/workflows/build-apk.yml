@@ -1,7 +1,7 @@
 name: Build APK (release)
 
 on:
-  workflow_dispatch: # botão "Run workflow" na aba Actions
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,9 +11,9 @@ jobs:
         working-directory: consertaja
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
