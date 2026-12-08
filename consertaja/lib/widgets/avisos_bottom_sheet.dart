@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'aviso_obrigatorio.dart';
+
 import '../services/google_auth_service.dart';
 
 const Color _azul = Color(0xFF0FB3FF);
@@ -259,26 +261,7 @@ class SeloPendente extends StatelessWidget {
 
   final double tamanho;
 
+  /// Mesmo selo animado (aparece e pulsa) usado no resto do app.
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: tamanho,
-      height: tamanho,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B),
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
-      ),
-      child: Text(
-        '!',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: tamanho * 0.55,
-          fontWeight: FontWeight.w900,
-          height: 1,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SeloObrigatorio(tamanho: tamanho);
 }
