@@ -20,6 +20,7 @@ import 'widgets/avisos_bottom_sheet.dart';
 import 'services/requisitos_conta.dart';
 import 'widgets/secao_avaliacoes.dart';
 import 'services/pedidos_cliente_service.dart';
+import 'services/prestador_publico_service.dart';
 import 'widgets/formas_pagamento.dart';
 import 'tutorial/tutorial.dart';
 import 'tutorial/tutorial_da_tela.dart';
@@ -1985,33 +1986,29 @@ class _TelaServicoState extends State<TelaServico>
 
       // Os dados de pagamento e entrega pertencem à conta que oferece o
       // serviço, não ao catálogo do serviço.
+      // O cliente não lê dados_profissionais (RLS): a leitura passa pela
+      // função do servidor prestadores_publicos.
       final metodos = <String>[];
       final pagamentos = <String>[];
-      final tabelaPrestador = servico.fkGrupoEmpresa != null
-          ? 'grupo_empresa'
-          : 'dados_profissionais';
-      final idColuna = servico.fkGrupoEmpresa != null
-          ? 'id_grupo_empresa'
-          : 'id_profissional';
-      final campoEntrega = servico.fkGrupoEmpresa != null
-          ? 'metodo_entrega_empresa'
-          : 'metodo_entrega';
       try {
-        final conta = await supabase
-            .from(tabelaPrestador)
-            .select('$campoEntrega, pagamento_aceito')
-            .eq(idColuna, servico.fkGrupoEmpresa ?? servico.fkProfissional)
-            .maybeSingle();
+        final conta = await PrestadorPublicoService.buscar(
+          idProfissional: servico.fkProfissional,
+          idGrupoEmpresa: servico.fkGrupoEmpresa,
+        );
         void adicionar(dynamic valor, List<String> destino) {
-          if (valor is List) {
-            destino.addAll(valor.map((item) => item.toString()));
-          } else if (valor != null) {
-            destino.addAll(valor.toString().split(','));
+          final itens = valor is List
+              ? valor.map((item) => item.toString())
+              : (valor?.toString().split(',') ?? const <String>[]);
+          for (final item in itens) {
+            final limpo = item.trim();
+            if (limpo.isNotEmpty && !destino.contains(limpo)) {
+              destino.add(limpo);
+            }
           }
         }
 
-        adicionar(conta?[campoEntrega], metodos);
-        adicionar(conta?['pagamento_aceito'], pagamentos);
+        adicionar(conta.metodoEntrega, metodos);
+        adicionar(conta.pagamentoAceito, pagamentos);
       } catch (_) {}
       if (metodos.isEmpty && servico.tipoExecucao.isNotEmpty) {
         for (final m in servico.tipoExecucao.split(',')) {
